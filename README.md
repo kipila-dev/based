@@ -17,6 +17,14 @@ target(
 
 ## Installation
 
+Via Homebrew:
+
+```bash
+brew install kipila-dev/tap/basedbuild
+```
+
+Via PyPI:
+
 ```bash
 pip install basedbuild
 ```
