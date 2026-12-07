@@ -1,19 +1,9 @@
 # based.
 
-`based` is a Build System for Design.
+![build.based code example](assets/build-based.png)
 
-Build scripts are written in Starlark:
-
-```starlark
-palette = struct(primary=color.Oklch(0.5, 0.134, 242.749))
-tokens = [Token("primary", light=palette.primary)]
-
-target(
-    id="acme",
-    tokens=tokens,
-    artifacts=[Artifact("css", "dist/acme/css")]
-)
-```
+`based` is a build system for design tokens. Starlark build scripts compile to
+multiplatform code, with WCAG contrast validation enforced at build time.
 
 ## Installation
 
