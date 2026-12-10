@@ -19,7 +19,7 @@ _APPEARANCE_MAP: dict[ColorSelector, list[Appearance]] = {
 
 
 def _to_pascal_case(value: str) -> str:
-    words = re.split(r"[-_]+", value)
+    words = re.split(r"[-_.]+", value)
     return "".join(w.capitalize() for w in words if w)
 
 

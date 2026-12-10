@@ -39,7 +39,7 @@ class Compose(Backend):
 
         def get_variant(selector: ColorSelector) -> dict[str, ColorNode]:
             return {
-                t.name: t.variants[selector]
+                t.name.replace(".", "_"): t.variants[selector]
                 for t in color_tokens
                 if selector in t.variants
             }

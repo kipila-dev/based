@@ -31,7 +31,9 @@ class Android(Backend):
 
         def get_variant(selector: ColorSelector) -> dict[str, ColorNode]:
             return {
-                t.name: t.variants[selector] for t in colors if selector in t.variants
+                t.name.replace(".", "_"): t.variants[selector]
+                for t in colors
+                if selector in t.variants
             }
 
         light = get_variant("light")
