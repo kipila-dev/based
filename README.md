@@ -1,5 +1,3 @@
-# based.
-
 ![build.based code example](assets/build-based.png)
 
 `based` is a build system for design tokens. Starlark build scripts compile to
@@ -80,7 +78,7 @@ directly:
 - [`basedbuild-tailwind`](https://github.com/kipila-dev/based/tree/main/packages/based-tailwind):
   Tailwind CSS v4 color palette
 
-## Advanced Example
+## Example
 
 ```starlark
 colors = [
