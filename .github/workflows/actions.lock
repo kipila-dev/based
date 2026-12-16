@@ -9,6 +9,7 @@ workflows:
         - 'pypa/gh-action-pypi-publish@release/v1'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
