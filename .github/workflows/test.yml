@@ -10,7 +10,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-uv-and-sync
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -18,7 +18,7 @@ jobs:
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-uv-and-sync
       - run: uv run ty check
   test:
@@ -29,7 +29,7 @@ jobs:
         package: [based]
         python-version: ["3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-uv-and-sync
         with:
           python-version: ${{ matrix.python-version }}
