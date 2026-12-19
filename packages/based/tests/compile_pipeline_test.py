@@ -74,7 +74,7 @@ _EXPECTED: list[tuple[str, str, list[str]]] = [
 
 def test_compiles_all_expected_outputs(env: Environment) -> None:
     build_source = DictBuildSource({BUILD_FILE_NAME: _SOURCE})
-    result = compile_source(env, build_source, standard_pipeline(env, None))
+    result = compile_source(env, build_source, standard_pipeline(env))
     outputs = result.outputs["acme"]
 
     for platform, path, markers in _EXPECTED:
@@ -95,7 +95,7 @@ target(id="beta", tokens=[Token("primary", light=color.Srgb(1, 0, 0))],
 
 def test_multiple_targets_compile_independently(env: Environment) -> None:
     build_source = DictBuildSource({BUILD_FILE_NAME: _MULTI_TARGET_SOURCE})
-    result = compile_source(env, build_source, standard_pipeline(env, None))
+    result = compile_source(env, build_source, standard_pipeline(env))
 
     assert set(result.outputs) == {"alpha", "beta"}
     assert "dist/alpha/css/tokens.css" in result.outputs["alpha"]["css"]
@@ -138,7 +138,7 @@ def test_build_script_loads_transitive_files(env: Environment) -> None:
             BUILD_FILE_NAME: _BUILD_WITH_LOAD,
         },
     )
-    result = compile_source(env, build_source, standard_pipeline(env, None))
+    result = compile_source(env, build_source, standard_pipeline(env))
 
     outputs = result.outputs["acme"]["css"]
     assert "dist/acme/css/tokens.css" in outputs
@@ -155,7 +155,7 @@ def test_circular_load_is_rejected(env: Environment) -> None:
         },
     )
     with pytest.raises(BasedSourceLoadError, match="Circular load"):
-        compile_source(env, build_source, standard_pipeline(env, None))
+        compile_source(env, build_source, standard_pipeline(env))
 
 
 def test_aliased_circular_load_is_rejected(env: Environment) -> None:
@@ -170,7 +170,7 @@ def test_aliased_circular_load_is_rejected(env: Environment) -> None:
         BasedSourceLoadError,
         match=r"Circular load detected: a.based -> b.based -> a.based",
     ):
-        compile_source(env, build_source, standard_pipeline(env, None))
+        compile_source(env, build_source, standard_pipeline(env))
 
 
 _SHARED = "shared = 1.0\n"
@@ -202,7 +202,7 @@ def test_diamond_load_is_not_rejected(env: Environment) -> None:
             BUILD_FILE_NAME: _DIAMOND_BUILD,
         },
     )
-    result = compile_source(env, build_source, standard_pipeline(env, None))
+    result = compile_source(env, build_source, standard_pipeline(env))
 
     outputs = result.outputs["acme"]["css"]
     assert "dist/acme/css/tokens.css" in outputs

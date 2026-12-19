@@ -26,7 +26,10 @@ if TYPE_CHECKING:
 __all__ = ["compile_source", "standard_pipeline"]
 
 
-def standard_pipeline(env: Environment, targets: list[str] | None) -> Sequence[Pass]:
+def standard_pipeline(
+    env: Environment,
+    targets: list[str] | None = None,
+) -> Sequence[Pass]:
     """Returns the standard pipeline configuration."""
     return [
         TargetFilter(targets),
