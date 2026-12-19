@@ -3,13 +3,18 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 import starlark
 
 from based.core.context import context_scope
 from based.core.dsl import Module
-from based.core.errors import BasedEvalError, BasedParseError, BasedSourceLoadError
+from based.core.errors import (
+    BasedError,
+    BasedEvalError,
+    BasedParseError,
+    BasedSourceLoadError,
+)
 from based.core.source import BUILD_FILE_NAME, BuildSource
 
 if TYPE_CHECKING:
@@ -41,6 +46,30 @@ _GLOBALS = starlark.Globals.standard().extended_by(
 )
 
 
+class _ErrorSlot:
+    error: BasedError | None = None
+
+    def record(self, error: BasedError) -> None:
+        if self.error is None:
+            self.error = error
+
+
+@overload
+def _build_module(
+    module: Module,
+    loader: Callable[..., starlark.FrozenModule],
+    into: starlark.Module,
+) -> starlark.Module: ...
+
+
+@overload
+def _build_module(
+    module: Module,
+    loader: Callable[..., starlark.FrozenModule],
+    into: None = None,
+) -> starlark.FrozenModule: ...
+
+
 def _build_module(
     module: Module,
     loader: Callable[..., starlark.FrozenModule],
@@ -68,9 +97,11 @@ def _build_module(
 def _build_dsl(
     env: Environment,
     build_source: BuildSource,
+    error_slot: _ErrorSlot,
 ) -> tuple[starlark.Module, Callable[..., starlark.FrozenModule]]:
 
     modules: dict[str, starlark.FrozenModule] = {}
+    loading: list[str] = []
     default_module = starlark.Module()
 
     def loader(filename: str) -> starlark.FrozenModule:
@@ -78,23 +109,32 @@ def _build_dsl(
         if filename in modules:
             return modules[filename]
 
-        # Otherwise, attempt to load a Starlark file from BuildSource.
-        content = build_source.read_text(filename)
-        module = Module(filename)
-        module.starlark.append(content)
-        mod = _build_module(module, loader)
-        if isinstance(mod, starlark.FrozenModule):
-            return mod
+        try:
+            # Reject cycles.
+            key = build_source.canonicalize(filename)
+            if key in loading:
+                cycle = " -> ".join([*loading[loading.index(key) :], key])
+                msg = f"Circular load detected: {cycle}"
+                raise BasedSourceLoadError(msg)
 
-        raise BasedSourceLoadError
+            # Attempt to load a Starlark file from BuildSource.
+            content = build_source.read_text(filename)
+            loading.append(key)
+            try:
+                module = Module(filename)
+                module.starlark.append(content)
+                return _build_module(module, loader)
+            finally:
+                loading.pop()
+        except BasedError as e:
+            error_slot.record(e)
+            raise starlark.StarlarkError(str(e)) from e
 
     for module in env.modules:
         if module.name is None:
             _build_module(module, loader, into=default_module)
         else:
-            mod = _build_module(module, loader)
-            if isinstance(mod, starlark.FrozenModule):
-                modules[module.name] = mod
+            modules[module.name] = _build_module(module, loader)
 
     return default_module, loader
 
@@ -125,7 +165,13 @@ def evaluate(env: Environment, build_source: BuildSource) -> BuildGraph:
         BasedEvalError: If the source fails during Starlark evaluation.
     """
     with context_scope() as ctx:
-        module, loader = _build_dsl(env, build_source)
-        content = build_source.read_text(BUILD_FILE_NAME)
-        _parse_and_eval(BUILD_FILE_NAME, content, module, loader)
+        error_slot = _ErrorSlot()
+        try:
+            module, loader = _build_dsl(env, build_source, error_slot)
+            content = build_source.read_text(BUILD_FILE_NAME)
+            _parse_and_eval(BUILD_FILE_NAME, content, module, loader)
+        except BasedError:
+            if error_slot.error is not None:
+                raise error_slot.error from None
+            raise
         return ctx.graph

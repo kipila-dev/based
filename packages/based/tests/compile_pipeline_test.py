@@ -4,7 +4,7 @@
 import pytest
 from based.core.compiler import compile_source, standard_pipeline
 from based.core.environment import Environment
-from based.core.errors import BasedError
+from based.core.errors import BasedError, BasedSourceLoadError
 from based.core.loader import load_plugins
 from based.core.source import BUILD_FILE_NAME, DictBuildSource
 
@@ -136,6 +136,70 @@ def test_build_script_loads_transitive_files(env: Environment) -> None:
             "base.based": _BASE,
             "lib.based": _LIB,
             BUILD_FILE_NAME: _BUILD_WITH_LOAD,
+        },
+    )
+    result = compile_source(env, build_source, standard_pipeline(env, None))
+
+    outputs = result.outputs["acme"]["css"]
+    assert "dist/acme/css/tokens.css" in outputs
+    text = outputs["dist/acme/css/tokens.css"].decode("utf-8")
+    assert "--color-primary: rgb(255 0 0);" in text
+
+
+def test_circular_load_is_rejected(env: Environment) -> None:
+    build_source = DictBuildSource(
+        {
+            "a.based": 'load("b.based", "y")\nx = 1',
+            "b.based": 'load("a.based", "z")\ny = 1',
+            BUILD_FILE_NAME: 'load("a.based", "x")',
+        },
+    )
+    with pytest.raises(BasedSourceLoadError, match="Circular load"):
+        compile_source(env, build_source, standard_pipeline(env, None))
+
+
+def test_aliased_circular_load_is_rejected(env: Environment) -> None:
+    build_source = DictBuildSource(
+        {
+            "a.based": 'load("b.based", "y")\nx = 1',
+            "b.based": 'load("a.based", "z")\ny = 1',
+            BUILD_FILE_NAME: 'load("./a.based", "x")',
+        },
+    )
+    with pytest.raises(
+        BasedSourceLoadError,
+        match=r"Circular load detected: a.based -> b.based -> a.based",
+    ):
+        compile_source(env, build_source, standard_pipeline(env, None))
+
+
+_SHARED = "shared = 1.0\n"
+_DIAMOND_A = """\
+load("d.based", "shared")
+x = (shared, 0, 0)
+"""
+_DIAMOND_B = """\
+load("d.based", "shared")
+y = (shared, 0, 0)
+"""
+_DIAMOND_BUILD = """\
+load("a.based", "x")
+load("b.based", "y")
+target(
+    id="acme",
+    tokens=[Token("primary", light=color.Srgb(x[0], x[1], x[2]))],
+    artifacts=[Artifact("css", "dist/acme/css")],
+)
+"""
+
+
+def test_diamond_load_is_not_rejected(env: Environment) -> None:
+    build_source = DictBuildSource(
+        {
+            "d.based": _SHARED,
+            "a.based": _DIAMOND_A,
+            "b.based": _DIAMOND_B,
+            BUILD_FILE_NAME: _DIAMOND_BUILD,
         },
     )
     result = compile_source(env, build_source, standard_pipeline(env, None))

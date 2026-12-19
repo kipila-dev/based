@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Protocol, runtime_checkable
 
 from based.core.errors import BasedSourceLoadError
@@ -22,12 +22,24 @@ BUILD_FILE_NAME = f"build{BUILD_FILE_SUFFIX}"
 class BuildSource(Protocol):
     """A source of build scripts addressable by filename."""
 
+    def canonicalize(self, filename: str) -> str:
+        """Returns a canonical key for the given filename.
+
+        Two filenames addressing the same file must produce the same keys.
+        Two filenames addressing distinct files must produce distinct keys.
+
+        Raises:
+            BasedSourceLoadError: If the filename does not reference a build
+            script in this source.
+        """
+        ...
+
     def read_text(self, filename: str) -> str:
         """Reads the content of a build script.
 
         Raises:
             BasedSourceLoadError: If an error occurs while attempting to read
-            from the source.
+            from this source.
         """
         ...
 
@@ -38,7 +50,7 @@ class FileSystemBuildSource(BuildSource):
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
 
-    def read_text(self, filename: str) -> str:
+    def _target(self, filename: str) -> Path:
         target = (self.root / filename).resolve()
         if not target.is_relative_to(self.root):
             msg = (
@@ -49,6 +61,13 @@ class FileSystemBuildSource(BuildSource):
         if not target.is_file():
             msg = f"Invalid path: '{target}'. Target path must be a file."
             raise BasedSourceLoadError(msg)
+        return target
+
+    def canonicalize(self, filename: str) -> str:
+        return str(self._target(filename))
+
+    def read_text(self, filename: str) -> str:
+        target = self._target(filename)
         try:
             return target.read_text("utf-8")
         except (OSError, UnicodeDecodeError) as e:
@@ -60,11 +79,24 @@ class DictBuildSource(BuildSource):
     """Reads build scripts from an in-memory dictionary."""
 
     def __init__(self, files: dict[str, str]) -> None:
-        self._files = files
+        self._files: dict[str, str] = {}
+        for name, content in files.items():
+            key = self._key(name)
+            if key in self._files:
+                msg = f"Duplicate file: '{name}' normalizes to '{key}'."
+                raise ValueError(msg)
+            self._files[key] = content
+
+    @staticmethod
+    def _key(name: str) -> str:
+        return PurePosixPath(name).as_posix()
+
+    def canonicalize(self, filename: str) -> str:
+        key = self._key(filename)
+        if key not in self._files:
+            msg = f"File '{filename}' does not exist."
+            raise BasedSourceLoadError(msg)
+        return key
 
     def read_text(self, filename: str) -> str:
-        try:
-            return self._files[filename]
-        except KeyError:
-            msg = f"File '{filename}' does not exist."
-            raise BasedSourceLoadError(msg) from None
+        return self._files[self.canonicalize(filename)]
