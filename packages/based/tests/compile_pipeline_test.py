@@ -6,6 +6,7 @@ from based.core.compiler import compile_source, standard_pipeline
 from based.core.environment import Environment
 from based.core.errors import BasedError
 from based.core.loader import load_plugins
+from based.core.source import BUILD_FILE_NAME, DictBuildSource
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +73,8 @@ _EXPECTED: list[tuple[str, str, list[str]]] = [
 
 
 def test_compiles_all_expected_outputs(env: Environment) -> None:
-    result = compile_source(_SOURCE, env, standard_pipeline(env, None))
+    build_source = DictBuildSource({BUILD_FILE_NAME: _SOURCE})
+    result = compile_source(env, build_source, standard_pipeline(env, None))
     outputs = result.outputs["acme"]
 
     for platform, path, markers in _EXPECTED:
@@ -92,7 +94,8 @@ target(id="beta", tokens=[Token("primary", light=color.Srgb(1, 0, 0))],
 
 
 def test_multiple_targets_compile_independently(env: Environment) -> None:
-    result = compile_source(_MULTI_TARGET_SOURCE, env, standard_pipeline(env, None))
+    build_source = DictBuildSource({BUILD_FILE_NAME: _MULTI_TARGET_SOURCE})
+    result = compile_source(env, build_source, standard_pipeline(env, None))
 
     assert set(result.outputs) == {"alpha", "beta"}
     assert "dist/alpha/css/tokens.css" in result.outputs["alpha"]["css"]
@@ -100,15 +103,44 @@ def test_multiple_targets_compile_independently(env: Environment) -> None:
 
 
 def test_pipeline_can_restrict_targets(env: Environment) -> None:
-    result = compile_source(
-        _MULTI_TARGET_SOURCE,
-        env,
-        standard_pipeline(env, ["beta"]),
-    )
+    build_source = DictBuildSource({BUILD_FILE_NAME: _MULTI_TARGET_SOURCE})
+    result = compile_source(env, build_source, standard_pipeline(env, ["beta"]))
 
     assert set(result.outputs) == {"beta"}
 
 
 def test_pipeline_rejects_unknown_target(env: Environment) -> None:
+    build_source = DictBuildSource({BUILD_FILE_NAME: _MULTI_TARGET_SOURCE})
     with pytest.raises(BasedError, match="Unknown target"):
-        compile_source(_MULTI_TARGET_SOURCE, env, standard_pipeline(env, ["gamma"]))
+        compile_source(env, build_source, standard_pipeline(env, ["gamma"]))
+
+
+_BASE = "red = (1.0, 0.0, 0.0)"
+_LIB = """\
+load("base.based", "red")
+primary = struct(r=red[0], g=red[1], b=red[2])
+"""
+_BUILD_WITH_LOAD = """\
+load("lib.based", "primary")
+target(
+    id="acme",
+    tokens=[Token("primary", light=color.Srgb(primary.r, primary.g, primary.b))],
+    artifacts=[Artifact("css", "dist/acme/css")],
+)
+"""
+
+
+def test_build_script_loads_transitive_files(env: Environment) -> None:
+    build_source = DictBuildSource(
+        {
+            "base.based": _BASE,
+            "lib.based": _LIB,
+            BUILD_FILE_NAME: _BUILD_WITH_LOAD,
+        },
+    )
+    result = compile_source(env, build_source, standard_pipeline(env, None))
+
+    outputs = result.outputs["acme"]["css"]
+    assert "dist/acme/css/tokens.css" in outputs
+    text = outputs["dist/acme/css/tokens.css"].decode("utf-8")
+    assert "--color-primary: rgb(255 0 0);" in text

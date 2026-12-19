@@ -17,9 +17,9 @@ from based.cli.utils import format_elapsed
 from based.core.compiler import compile_source, standard_pipeline
 from based.core.environment import Environment
 from based.core.errors import BasedError
-from based.core.frontend import BUILD_FILE_NAME
 from based.core.io import FileSystemSink
 from based.core.loader import load_plugins
+from based.core.source import BUILD_FILE_NAME, FileSystemBuildSource
 
 app = typer.Typer(
     name="based",
@@ -32,13 +32,13 @@ _project_dir_arg = typer.Argument(
 )
 
 
-def _find_build_file(path: Path | None = None) -> Path | None:
-    path = path or Path.cwd()
+def _find_build_source(path: Path | None = None) -> FileSystemBuildSource | None:
+    path = (path or Path.cwd()).resolve()
     directories = [path, *path.parents]
     for directory in directories:
         candidate = directory / BUILD_FILE_NAME
         if candidate.is_file():
-            return candidate.resolve()
+            return FileSystemBuildSource(directory)
     return None
 
 
@@ -79,17 +79,11 @@ def build(
     ] = None,
 ) -> None:
     """Build design system resources."""
-    build_file = _find_build_file(path)
+    build_source = _find_build_source(path)
 
-    if build_file is None:
+    if build_source is None:
         error(f"{BUILD_FILE_NAME} not found.")
         raise typer.Exit(code=1)
-
-    try:
-        source = build_file.read_text(encoding="utf-8")
-    except OSError as e:
-        error(f"Could not read {BUILD_FILE_NAME}: {e.strerror}")
-        raise typer.Exit(code=1) from e
 
     try:
         start = time.perf_counter()
@@ -98,9 +92,9 @@ def build(
         pipeline = standard_pipeline(env, targets)
         sink = FileSystemSink()
 
-        result = compile_source(source, env, pipeline)
+        result = compile_source(env, build_source, pipeline)
         for _, _, file_path, file_bytes in result.walk():
-            sink.write(build_file.parent / Path(file_path), file_bytes)
+            sink.write(build_source.root / file_path, file_bytes)
 
         elapsed = time.perf_counter() - start
         success(f"Build succeeded in {format_elapsed(elapsed)}")
@@ -136,8 +130,12 @@ def env(path: Annotated[Path | None, _project_dir_arg] = None) -> None:
     table.add_row("Adapters", ", ".join(env.adapters.keys()))
 
     table.add_row()
-    build_file = _find_build_file(path)
-    table.add_row("Build file", str(build_file or "not found"))
+    build_source = _find_build_source(path)
+    if build_source is None:
+        filename = "not found"
+    else:
+        filename = build_source.root / BUILD_FILE_NAME
+    table.add_row("Build file", str(filename))
 
     console.print(table)
 

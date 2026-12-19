@@ -6,6 +6,7 @@ __all__ = [
     "BasedEvalError",
     "BasedParseError",
     "BasedPluginLoadError",
+    "BasedSourceLoadError",
     "BasedValidationError",
 ]
 
@@ -16,6 +17,10 @@ class BasedError(Exception):
 
 class BasedPluginLoadError(BasedError):
     """Error while loading external plugin."""
+
+
+class BasedSourceLoadError(BasedError):
+    """Error while loading source file."""
 
 
 class BasedParseError(BasedError):

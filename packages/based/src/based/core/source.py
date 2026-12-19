@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 Kipila Ltd
+# SPDX-License-Identifier: Apache-2.0
+
+from pathlib import Path
+from typing import Protocol, runtime_checkable
+
+from based.core.errors import BasedSourceLoadError
+
+__all__ = [
+    "BUILD_FILE_NAME",
+    "BUILD_FILE_SUFFIX",
+    "BuildSource",
+    "DictBuildSource",
+    "FileSystemBuildSource",
+]
+
+BUILD_FILE_SUFFIX = ".based"
+BUILD_FILE_NAME = f"build{BUILD_FILE_SUFFIX}"
+
+
+@runtime_checkable
+class BuildSource(Protocol):
+    """A source of build scripts addressable by filename."""
+
+    def read_text(self, filename: str) -> str:
+        """Reads the content of a build script.
+
+        Raises:
+            BasedSourceLoadError: If an error occurs while attempting to read
+            from the source.
+        """
+        ...
+
+
+class FileSystemBuildSource(BuildSource):
+    """Reads build scripts from the filesystem."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root.resolve()
+
+    def read_text(self, filename: str) -> str:
+        target = (self.root / filename).resolve()
+        if not target.is_relative_to(self.root):
+            msg = (
+                f"Invalid path: '{target}'. "
+                "Target path must be relative to the root path."
+            )
+            raise BasedSourceLoadError(msg)
+        if not target.is_file():
+            msg = f"Invalid path: '{target}'. Target path must be a file."
+            raise BasedSourceLoadError(msg)
+        try:
+            return target.read_text("utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            msg = f"Could not read '{target}': {e}"
+            raise BasedSourceLoadError(msg) from e
+
+
+class DictBuildSource(BuildSource):
+    """Reads build scripts from an in-memory dictionary."""
+
+    def __init__(self, files: dict[str, str]) -> None:
+        self._files = files
+
+    def read_text(self, filename: str) -> str:
+        try:
+            return self._files[filename]
+        except KeyError:
+            msg = f"File '{filename}' does not exist."
+            raise BasedSourceLoadError(msg) from None
