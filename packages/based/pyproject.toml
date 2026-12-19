@@ -1,19 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 [project]
 name = "basedbuild"
-dynamic = ["version"]
 description = "Build System for Design"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Kipila Ltd", email = "hello@kipila.dev" }]
 dependencies = ["coloraide", "pydantic", "rich", "starlark-pyo3", "typer"]
+dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://kipila.dev"
@@ -21,13 +17,6 @@ Repository = "https://github.com/kipila-dev/based"
 
 [project.scripts]
 based = "based.cli.main:app"
-
-[project.entry-points."based.dsl"]
-color = "based.dsl.color:module"
-default = "based.dsl.default:module"
-dimen = "based.dsl.dimen:module"
-stdlib = "based.dsl.stdlib:module"
-wcag = "based.wcag:module"
 
 [project.entry-points."based.adapter"]
 contrast = "based.wcag.models:contrast_adapter"
@@ -37,14 +26,25 @@ dimen = "based.ir:dimen_adapter"
 target = "based.ir:target_adapter"
 token = "based.ir:token_adapter"
 
-[project.entry-points."based.pass"]
-wcag = "based.wcag:WCAGValidation"
-
 [project.entry-points."based.backend"]
 android = "based.codegen.android.backend:Android"
 apple = "based.codegen.apple.backend:Apple"
 compose = "based.codegen.compose.backend:Compose"
 css = "based.codegen.css:CSS"
+
+[project.entry-points."based.dsl"]
+color = "based.dsl.color:module"
+default = "based.dsl.default:module"
+dimen = "based.dsl.dimen:module"
+stdlib = "based.dsl.stdlib:module"
+wcag = "based.wcag:module"
+
+[project.entry-points."based.pass"]
+wcag = "based.wcag:WCAGValidation"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [tool.hatch.version]
 path = "src/based/__init__.py"

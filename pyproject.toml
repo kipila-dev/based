@@ -4,9 +4,6 @@
 [dependency-groups]
 dev = ["defusedxml", "pre-commit", "pytest", "ruff", "ty"]
 
-[tool.uv.workspace]
-members = ["packages/*"]
-
 [tool.ruff]
 target-version = "py312"
 
@@ -27,9 +24,6 @@ ignore = [
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ruff.format]
-docstring-code-format = true
-
 [tool.ruff.lint.extend-per-file-ignores]
 "packages/*/tests/**/*.py" = [
   "ANN001",
@@ -45,5 +39,11 @@ docstring-code-format = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = "(?i)(Copyright|SPDX-FileCopyrightText)"
 
+[tool.ruff.format]
+docstring-code-format = true
+
 [tool.ty.environment]
 root = ["packages/"]
+
+[tool.uv.workspace]
+members = ["packages/*"]
