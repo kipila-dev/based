@@ -5,14 +5,7 @@ import pytest
 from based.core.compiler import compile_source, standard_pipeline
 from based.core.environment import Environment
 from based.core.errors import BasedError, BasedSourceLoadError
-from based.core.loader import load_plugins
 from based.core.source import BUILD_FILE_NAME, DictBuildSource
-
-
-@pytest.fixture(scope="module")
-def env() -> Environment:
-    return Environment(*load_plugins())
-
 
 _SOURCE = """\
 palette = struct(primary=color.Oklch(0.5, 0.134, 242.749))
