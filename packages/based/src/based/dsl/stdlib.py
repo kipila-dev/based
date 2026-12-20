@@ -33,29 +33,33 @@ def create_target(target_id: str) -> None:
     context.graph = dataclasses.replace(context.graph, targets=updated_targets)
 
 
-@module.export(name="_internal_target_add_token")
-def target_add_token(target_id: str, token: dict[str, object]) -> None:
-    new_token = token_adapter.validate_python(token)
+@module.export(name="_internal_target_set_tokens")
+def target_set_tokens(target_id: str, tokens: list[dict[str, object]]) -> None:
     try:
         target = context.graph.targets[target_id]
     except LookupError:
         msg = f"Invalid target: {target_id}"
         raise BasedValidationError(msg) from None
-    updated_tokens = {**target.tokens, new_token.name: new_token}
+    updated_tokens = dict(target.tokens)
+    for token in tokens:
+        new_token = token_adapter.validate_python(token)
+        updated_tokens[new_token.name] = new_token
     updated_target = dataclasses.replace(target, tokens=updated_tokens)
     updated_targets = {**context.graph.targets, target_id: updated_target}
     context.graph = dataclasses.replace(context.graph, targets=updated_targets)
 
 
-@module.export(name="_internal_target_add_artifact")
-def target_add_artifact(target_id: str, artifact: dict[str, object]) -> None:
-    new_artifact = artifact_adapter.validate_python(artifact)
+@module.export(name="_internal_target_set_artifacts")
+def target_set_artifacts(target_id: str, artifacts: list[dict[str, object]]) -> None:
     try:
         target = context.graph.targets[target_id]
     except LookupError:
         msg = f"Invalid target: {target_id}"
         raise BasedValidationError(msg) from None
-    updated_artifacts = (*target.artifacts, new_artifact)
-    updated_target = dataclasses.replace(target, artifacts=updated_artifacts)
+    validated = [artifact_adapter.validate_python(artifact) for artifact in artifacts]
+    updated_target = dataclasses.replace(
+        target,
+        artifacts=(*target.artifacts, *validated),
+    )
     updated_targets = {**context.graph.targets, target_id: updated_target}
     context.graph = dataclasses.replace(context.graph, targets=updated_targets)

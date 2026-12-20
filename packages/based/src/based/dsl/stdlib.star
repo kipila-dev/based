@@ -19,7 +19,5 @@ def target(
     artifacts: list[ArtifactRecord],
 ) -> None:
     _internal_create_target(id)
-    for token in tokens:
-        _internal_target_add_token(id, token)
-    for artifact in artifacts:
-        _internal_target_add_artifact(id, artifact)
+    _internal_target_set_tokens(id, tokens)
+    _internal_target_set_artifacts(id, artifacts)
