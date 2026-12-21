@@ -8,7 +8,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Kipila Ltd", email = "hello@kipila.dev" }]
-dependencies = ["basedbuild", "pygls"]
+dependencies = ["basedbuild", "pygls>=3.0.0"]
 dynamic = ["version"]
 
 [project.urls]

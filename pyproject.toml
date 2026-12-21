@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [dependency-groups]
-dev = ["defusedxml", "pre-commit", "pytest", "ruff", "ty"]
+dev = ["pre-commit", "ruff", "ty"]
 
 [tool.ruff]
 target-version = "py312"

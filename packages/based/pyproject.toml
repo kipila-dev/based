@@ -8,7 +8,13 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Kipila Ltd", email = "hello@kipila.dev" }]
-dependencies = ["coloraide", "pydantic", "rich", "starlark-pyo3", "typer"]
+dependencies = [
+  "coloraide>=8.17.0",
+  "pydantic>=2.14.0",
+  "rich>=15.0.0",
+  "starlark-pyo3>=2026.1.0",
+  "typer>=0.29.0",
+]
 dynamic = ["version"]
 
 [project.urls]
@@ -41,6 +47,9 @@ wcag = "based.wcag:module"
 
 [project.entry-points."based.pass"]
 wcag = "based.wcag:WCAGValidation"
+
+[dependency-groups]
+dev = ["defusedxml", "hypothesis", "pytest"]
 
 [build-system]
 requires = ["hatchling"]
