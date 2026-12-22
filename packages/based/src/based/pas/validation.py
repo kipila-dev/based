@@ -3,13 +3,12 @@
 
 import dataclasses
 import re
-from typing import cast, final, override
+from typing import final, override
 
 from based.core.environment import Environment
 from based.core.errors import BasedError
 from based.core.pas import Pass
-from based.ir import BuildGraph, TokenNode
-from based.ir.utils import walk_build_graph
+from based.ir import BuildGraph
 
 __all__ = ["PlatformSupport", "TargetFilter", "TargetValidation", "TokenNameValidator"]
 
@@ -86,14 +85,13 @@ class PlatformSupport(Pass):
 class TokenNameValidator(Pass):
     """Verifies that every token name follows dot notation."""
 
-    _pattern = re.compile(r"^[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)*$")
+    _pattern = re.compile(r"[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)*")
 
     @override
     def run(self, graph: BuildGraph) -> BuildGraph:
-        return cast("BuildGraph", walk_build_graph(graph, self._validate_token_name))
-
-    def _validate_token_name(self, obj: object) -> object:
-        if isinstance(obj, TokenNode) and not self._pattern.fullmatch(obj.name):
-            msg = f"Invalid token name: '{obj.name}'"
-            raise BasedError(msg)
-        return obj
+        for target in graph.targets.values():
+            for token in target.tokens.values():
+                if not self._pattern.fullmatch(token.name):
+                    msg = f"Invalid token name: '{token.name}'"
+                    raise BasedError(msg)
+        return graph
