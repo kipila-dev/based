@@ -10,6 +10,7 @@ from based.core.result import CompilationResult, codegen
 from based.pas.color_norm import ColorCanonicalizer
 from based.pas.resolver import DictResolver
 from based.pas.validation import (
+    ArtifactValidation,
     PlatformSupport,
     TargetFilter,
     TargetValidation,
@@ -33,12 +34,13 @@ def standard_pipeline(
     """Returns the standard pipeline configuration."""
     return [
         TargetFilter(targets),
-        TargetValidation(),
-        PlatformSupport(env),
         DictResolver(env),
-        TokenNameValidator(),
         ColorCanonicalizer(),
         *env.passes,
+        TargetValidation(),
+        PlatformSupport(env),
+        ArtifactValidation(),
+        TokenNameValidator(),
     ]
 
 

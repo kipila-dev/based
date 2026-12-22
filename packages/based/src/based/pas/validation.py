@@ -6,11 +6,18 @@ import re
 from typing import final, override
 
 from based.core.environment import Environment
-from based.core.errors import BasedError
+from based.core.errors import BasedError, BasedValidationError
 from based.core.pas import Pass
+from based.core.path import normalize_path
 from based.ir import BuildGraph
 
-__all__ = ["PlatformSupport", "TargetFilter", "TargetValidation", "TokenNameValidator"]
+__all__ = [
+    "ArtifactValidation",
+    "PlatformSupport",
+    "TargetFilter",
+    "TargetValidation",
+    "TokenNameValidator",
+]
 
 
 @final
@@ -55,6 +62,21 @@ class TargetValidation(Pass):
             msg = f"Empty {noun}: {', '.join(empty_targets)}"
             raise BasedError(msg)
 
+        return graph
+
+
+@final
+class ArtifactValidation(Pass):
+    """Validates artifact configuration constraints."""
+
+    @override
+    def run(self, graph: BuildGraph) -> BuildGraph:
+        for target in graph.targets.values():
+            for artifact in target.artifacts:
+                try:
+                    normalize_path(artifact.path)
+                except ValueError as e:
+                    raise BasedValidationError(str(e)) from e
         return graph
 
 
