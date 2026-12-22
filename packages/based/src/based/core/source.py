@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from based.core.errors import BasedSourceLoadError
+from based.core.path import normalize_path
 
 __all__ = [
     "BUILD_FILE_NAME",
@@ -32,7 +33,6 @@ class BuildSource(Protocol):
             BasedSourceLoadError: If the filename does not reference a build
             script in this source.
         """
-        ...
 
     def read_text(self, filename: str) -> str:
         """Reads the content of a build script.
@@ -41,7 +41,6 @@ class BuildSource(Protocol):
             BasedSourceLoadError: If an error occurs while attempting to read
             from this source.
         """
-        ...
 
 
 class FileSystemBuildSource(BuildSource):
@@ -51,7 +50,12 @@ class FileSystemBuildSource(BuildSource):
         self.root = root.resolve()
 
     def _target(self, filename: str) -> Path:
-        target = (self.root / filename).resolve()
+        try:
+            path = normalize_path(filename)
+        except ValueError as e:
+            raise BasedSourceLoadError(str(e)) from e
+
+        target = (self.root / path).resolve()
         if not target.is_relative_to(self.root):
             msg = (
                 f"Invalid path: '{target}'. "
@@ -64,7 +68,7 @@ class FileSystemBuildSource(BuildSource):
         return target
 
     def canonicalize(self, filename: str) -> str:
-        return str(self._target(filename))
+        return self._target(filename).relative_to(self.root).as_posix()
 
     def read_text(self, filename: str) -> str:
         target = self._target(filename)
@@ -89,10 +93,13 @@ class DictBuildSource(BuildSource):
 
     @staticmethod
     def _key(name: str) -> str:
-        return PurePosixPath(name).as_posix()
+        return normalize_path(name).as_posix()
 
     def canonicalize(self, filename: str) -> str:
-        key = self._key(filename)
+        try:
+            key = self._key(filename)
+        except ValueError as e:
+            raise BasedSourceLoadError(str(e)) from e
         if key not in self._files:
             msg = f"File '{filename}' does not exist."
             raise BasedSourceLoadError(msg)
