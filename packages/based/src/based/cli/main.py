@@ -18,7 +18,7 @@ from based.core.compiler import compile_source, standard_pipeline
 from based.core.environment import Environment
 from based.core.errors import BasedError
 from based.core.io import FileSystemSink
-from based.core.loader import load_plugins
+from based.core.plugin import load_plugins
 from based.core.source import BUILD_FILE_NAME, FileSystemBuildSource
 
 app = typer.Typer(

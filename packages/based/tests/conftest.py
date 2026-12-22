@@ -3,7 +3,7 @@
 
 import pytest
 from based.core.environment import Environment
-from based.core.loader import load_plugins
+from based.core.plugin import load_plugins
 
 
 @pytest.fixture(scope="module")

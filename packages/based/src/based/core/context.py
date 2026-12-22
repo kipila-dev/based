@@ -48,7 +48,7 @@ context: BuildContext = _ContextProxy()
 @contextmanager
 def context_scope(graph: BuildGraph | None = None) -> Generator[BuildContext]:
     """Yields a new build context."""
-    graph = graph or BuildGraph()
+    graph = BuildGraph() if graph is None else graph
     token = _ctx.set(_Context(graph))
     try:
         yield context
