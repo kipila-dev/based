@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Self, final, override
 
 from based.codegen.kotlin import KotlinFile, KotlinObject
+from based.codegen.model import Color
 from based.core.io import FileSystemSink, WriteSink
-from based.ir import Color
 
 if TYPE_CHECKING:
     from based.codegen.android.types import Dimension

@@ -28,10 +28,10 @@ def contrast(
 ) -> ContrastRecord:
     return ContrastRecord(
         token=TokenRecord(
-            name=token.name,
-            kind=token.kind,
-            variants=token.variants,
+            path=token.path,
+            entries=token.entries,
             annotations=[],
+            kind=token.kind,
         ),
         role=role,
         level=level,

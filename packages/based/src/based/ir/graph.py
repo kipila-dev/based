@@ -1,121 +1,59 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
+from dataclasses import dataclass, field
+from typing import final
 
-from collections.abc import Mapping
-from types import MappingProxyType
-from typing import Annotated, Literal
+from based.ir.token import TokenNode
 
-from pydantic import BeforeValidator, ConfigDict, Field, TypeAdapter
-from pydantic.dataclasses import dataclass
-
-__all__ = [
-    "ArtifactNode",
-    "BuildGraph",
-    "ColorNode",
-    "ColorSpace",
-    "ColorToken",
-    "DimensionNode",
-    "DimensionToken",
-    "ImmutableMapping",
-    "TargetNode",
-    "TokenNode",
-    "artifact_adapter",
-    "color_adapter",
-    "dimen_adapter",
-    "target_adapter",
-    "token_adapter",
-]
+__all__ = ["ArtifactNode", "BuildGraph", "TargetNode"]
 
 
-def _to_mapping_proxy[K, V](value: Mapping[K, V]) -> MappingProxyType[K, V]:
-    if isinstance(value, MappingProxyType):
-        return value
-    return MappingProxyType(dict(value))
-
-
-type ImmutableMapping[K, V] = Annotated[
-    Mapping[K, V],
-    BeforeValidator(_to_mapping_proxy),
-]
-
-
-ColorSpace = Literal["oklch", "display-p3", "srgb", "xyz-d65"]
-ColorSelector = Literal["light", "dark", "high_contrast_light", "high_contrast_dark"]
-type ColorToken = TokenNode[ColorNode, Literal["color"], ColorSelector]
-
-DimensionKind = Literal["spacing", "size", "font"]
-DimensionSelector = Literal["default"]
-type DimensionToken = TokenNode[DimensionNode, Literal["dimension"], DimensionSelector]
-
-
-TokenKind = Literal["color", "dimension"]
-type AnySelector = ColorSelector | DimensionSelector
-type AnyToken = Annotated[ColorToken | DimensionToken, Field(discriminator="kind")]
-
-
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class ValueNode:
-    """Base class for token values."""
-
-
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class ColorNode(ValueNode):
-    """A color value in a specific color space."""
-
-    coords: tuple[float, float, float]
-    alpha: float = 1.0
-    space: ColorSpace = "srgb"
-    type: Literal["color"] = "color"
-
-
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class DimensionNode(ValueNode):
-    """A dimension value."""
-
-    value: int | float
-    kind: DimensionKind
-    type: Literal["dimension"] = "dimension"
-
-
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
-class TokenNode[T: ValueNode, K: TokenKind, S: AnySelector]:
-    """A named design token with one or more variants."""
-
-    name: str
-    kind: K
-    variants: ImmutableMapping[S, T]
-    annotations: tuple[object, ...] = Field(default_factory=tuple)
-
-
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+@final
+@dataclass(slots=True, frozen=True)
 class ArtifactNode:
     """Output configuration for a single platform."""
 
     platform: str
     path: str
-    config: ImmutableMapping[str, object] = Field(default_factory=dict)
+    config: tuple[tuple[str, object], ...] = field(default_factory=tuple)
 
 
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+@final
+@dataclass(slots=True, frozen=True)
 class TargetNode:
-    """A named build target."""
+    """A build target."""
 
     id: str
-    tokens: ImmutableMapping[str, AnyToken] = Field(default_factory=dict)
-    artifacts: tuple[ArtifactNode, ...] = Field(default_factory=tuple)
+    tokens: tuple[TokenNode, ...] = field(default_factory=tuple)
+    artifacts: tuple[ArtifactNode, ...] = field(default_factory=tuple)
 
 
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+@final
+@dataclass(slots=True, frozen=True)
 class BuildGraph:
     """The intermediate representation of the build process."""
 
-    targets: ImmutableMapping[str, TargetNode] = Field(default_factory=dict)
+    targets: tuple[tuple[str, TargetNode], ...] = field(default_factory=tuple)
 
+    def __post_init__(self) -> None:
+        if len({key for key, _ in self.targets}) != len(self.targets):
+            msg = "BuildGraph targets must not contain duplicate ids."
+            raise ValueError(msg)
 
-artifact_adapter = TypeAdapter(ArtifactNode)
-color_adapter = TypeAdapter(ColorNode)
-dimen_adapter = TypeAdapter(DimensionNode)
-target_adapter = TypeAdapter(TargetNode)
-token_adapter: TypeAdapter[AnyToken] = TypeAdapter(AnyToken)
+        for key, target in self.targets:
+            if target.id != key:
+                msg = (
+                    f"BuildGraph target key '{key}' "
+                    f"does not match target id '{target.id}'."
+                )
+                raise ValueError(msg)
+
+        ordered = tuple(sorted(self.targets, key=lambda pair: pair[0]))
+        object.__setattr__(self, "targets", ordered)
+
+    def target_for(self, target_id: str) -> TargetNode | None:
+        for key, value in self.targets:
+            if key == target_id:
+                return value
+        return None

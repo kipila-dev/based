@@ -88,9 +88,9 @@ implementation, see the built-in `wcag` module.
 [project.entry-points."based.dsl"]
 myplugin = "myplugin.dsl:myplugin_module"
 
-# Type adapter
-[project.entry-points."based.adapter"]
-mynode = "myplugin.models:mynode_adapter"
+# Decodable type
+[project.entry-points."based.type"]
+mynode = "myplugin.models:MyNode"
 
 # Compiler pass
 [project.entry-points."based.pass"]

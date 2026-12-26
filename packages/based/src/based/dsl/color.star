@@ -9,9 +9,7 @@ ColorSpace = struct(
     XYZ_D65=_ColorSpace("xyz-d65"),
 )
 
-ColorRecord = record(coords=list[int | float], alpha=float, space=_ColorSpace)
-
-ColorSelector = enum("light", "dark", "high_contrast_light", "high_contrast_dark")
+ColorRecord = record(components=list[int | float], alpha=float, space=_ColorSpace)
 
 
 def Color(
@@ -31,7 +29,7 @@ def Color(
     if isinstance(value[0], str):
         r, g, b, a = _internal_color_parse_hex(value[0])
         return ColorRecord(
-            coords=[r, g, b],
+            components=[r, g, b],
             alpha=alpha if alpha != None else a,
             space=ColorSpace.SRGB,
         )
@@ -43,7 +41,7 @@ def Color(
         and isinstance(value[2], int | float)
     ):
         return ColorRecord(
-            coords=[value[0], value[1], value[2]],
+            components=[value[0], value[1], value[2]],
             alpha=alpha if alpha != None else 1.0,
             space=space,
         )
@@ -63,7 +61,7 @@ def _oklch(
         fail("OKLCh chroma must be non-negative")
     if not (0 <= alpha and alpha <= 1):
         fail("Alpha must be in [0.0, 1.0]")
-    return ColorRecord(coords=[l, c, h], alpha=alpha, space=ColorSpace.OKLCH)
+    return ColorRecord(components=[l, c, h], alpha=alpha, space=ColorSpace.OKLCH)
 
 
 def _display_p3(
@@ -76,7 +74,7 @@ def _display_p3(
         fail("Display P3 components must be in [0.0, 1.0]")
     if not (0 <= alpha and alpha <= 1):
         fail("Alpha must be in [0.0, 1.0]")
-    return ColorRecord(coords=[r, g, b], alpha=alpha, space=ColorSpace.DISPLAY_P3)
+    return ColorRecord(components=[r, g, b], alpha=alpha, space=ColorSpace.DISPLAY_P3)
 
 
 def _srgb(
@@ -89,7 +87,7 @@ def _srgb(
         fail("sRGB components must be in [0.0, 1.0]")
     if not (0 <= alpha and alpha <= 1):
         fail("Alpha must be in [0.0, 1.0]")
-    return ColorRecord(coords=[r, g, b], alpha=alpha, space=ColorSpace.SRGB)
+    return ColorRecord(components=[r, g, b], alpha=alpha, space=ColorSpace.SRGB)
 
 
 def _xyz_d65(
@@ -100,13 +98,12 @@ def _xyz_d65(
 ) -> ColorRecord:
     if not (0 <= alpha and alpha <= 1):
         fail("Alpha must be in [0.0, 1.0]")
-    return ColorRecord(coords=[x, y, z], alpha=alpha, space=ColorSpace.XYZ_D65)
+    return ColorRecord(components=[x, y, z], alpha=alpha, space=ColorSpace.XYZ_D65)
 
 
 color = struct(
     ColorSpace=ColorSpace,
     ColorRecord=ColorRecord,
-    ColorSelector=ColorSelector,
     Color=Color,
     Oklch=_oklch,
     DisplayP3=_display_p3,

@@ -10,8 +10,8 @@ from pathlib import Path
 from re import Pattern
 from typing import TYPE_CHECKING, Self, final
 
+from based.codegen.model import Color
 from based.core.io import FileSystemSink, WriteSink
-from based.ir import Color
 
 if TYPE_CHECKING:
     from .types import Dimension, PluralValues

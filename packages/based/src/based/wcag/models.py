@@ -1,26 +1,33 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-from typing import Literal
+from dataclasses import dataclass
+from typing import Literal, final, get_args
 
-from pydantic import ConfigDict, TypeAdapter
-from pydantic.dataclasses import dataclass
+from based.ir.color import ColorValue
+from based.ir.token import TokenNode
 
-from based.ir import ColorToken
+__all__ = ["ContrastNode", "Level", "Role"]
 
-__all__ = ["ContrastNode", "Level", "Role", "contrast_adapter"]
-
-Role = Literal["text", "large_text", "non_text"]
-Level = Literal["aa", "aaa"]
+type Role = Literal["text", "large_text", "non_text"]
+type Level = Literal["aa", "aaa"]
 
 
-@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+@final
+@dataclass(slots=True, frozen=True)
 class ContrastNode:
     """A WCAG contrast requirement."""
 
-    token: ColorToken
+    token: TokenNode[ColorValue]
     role: Role = "text"
     level: Level = "aa"
 
-
-contrast_adapter = TypeAdapter(ContrastNode)
+    def __post_init__(self) -> None:
+        valid_roles = get_args(Role.__value__)
+        if self.role not in valid_roles:
+            msg = f"ContrastNode role must be one of {valid_roles}."
+            raise ValueError(msg)
+        valid_levels = get_args(Level.__value__)
+        if self.level not in valid_levels:
+            msg = f"ContrastNode level must be one of {valid_levels}."
+            raise ValueError(msg)

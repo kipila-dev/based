@@ -2,25 +2,27 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import importlib.metadata
-from typing import TYPE_CHECKING, cast
-
-from pydantic import TypeAdapter
+from collections.abc import Callable
+from typing import Any, TypeGuard, cast, get_origin
 
 from based.core.backend import Backend
 from based.core.dsl import Module
 from based.core.errors import BasedPluginLoadError
 from based.core.pas import Pass
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
 __all__ = ["load_plugins"]
+
+
+def _is_type(obj: object) -> TypeGuard[Any]:
+    return isinstance(obj, type) or get_origin(obj) is not None
 
 
 def _load[T](
     group: str,
-    expected_type: type[T],
+    expected_type: type[T] | None = None,
     *,
+    validator: Callable[[object], TypeGuard[T]] | None = None,
+    description: str | None = None,
     instantiate: bool = False,
 ) -> list[tuple[str, T]]:
     results: list[tuple[str, T]] = []
@@ -34,12 +36,26 @@ def _load[T](
             msg = f"Failed to resolve entry point '{ep.name}': {e}"
             raise BasedPluginLoadError(msg) from e
 
-        if not isinstance(loaded, expected_type):
-            msg = (
-                f"Invalid entry point '{ep.name}': "
-                f"must resolve to a {expected_type.__name__} instance"
-            )
-            raise BasedPluginLoadError(msg)
+        if validator is not None:
+            if not validator(loaded):
+                if description is not None:
+                    label = description
+                elif expected_type is not None:
+                    label = f"{expected_type.__name__} instance"
+                else:
+                    label = "valid value"
+                msg = f"Invalid entry point '{ep.name}': must resolve to a {label}"
+                raise BasedPluginLoadError(msg)
+        elif expected_type is not None:
+            if not isinstance(loaded, expected_type):
+                msg = (
+                    f"Invalid entry point '{ep.name}': "
+                    f"must resolve to a {expected_type.__name__} instance"
+                )
+                raise BasedPluginLoadError(msg)
+        else:
+            msg = "Either expected_type or validator is required"
+            raise ValueError(msg)
 
         results.append((ep.name, loaded))
 
@@ -48,7 +64,7 @@ def _load[T](
 
 def load_plugins() -> tuple[
     list[Module],
-    dict[str, TypeAdapter[object]],
+    dict[str, Any],
     list[Pass],
     dict[str, Backend],
 ]:
@@ -61,11 +77,11 @@ def load_plugins() -> tuple[
     modules = [m for _, m in _load("based.dsl", Module)]
     modules.sort(key=lambda m: m.priority)
 
-    adapters: dict[str, TypeAdapter[object]] = dict(_load("based.adapter", TypeAdapter))
+    types = dict(_load("based.type", validator=_is_type, description="type"))
 
     passes = [p for _, p in _load("based.pass", Pass, instantiate=True)]
     passes.sort(key=lambda p: p.priority)
 
     backends = dict(_load("based.backend", Backend, instantiate=True))
 
-    return modules, adapters, passes, backends
+    return modules, types, passes, backends

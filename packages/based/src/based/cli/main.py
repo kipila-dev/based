@@ -5,7 +5,7 @@ import platform
 import sys
 import time
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, get_args, get_origin
 
 import typer
 from rich import box
@@ -106,6 +106,14 @@ def build(
         raise typer.Exit(code=1) from eg
 
 
+def _type_name(tp: object) -> str:
+    origin = get_origin(tp)
+    if origin is None:
+        return getattr(tp, "__name__", None) or str(tp)
+    inner = ", ".join(_type_name(a) for a in get_args(tp))
+    return f"{getattr(origin, '__name__', origin)}[{inner}]"
+
+
 @app.command()
 def env(path: Annotated[Path | None, _project_dir_arg] = None) -> None:
     """Diagnose the environment and installed plugins."""
@@ -127,7 +135,7 @@ def env(path: Annotated[Path | None, _project_dir_arg] = None) -> None:
     table.add_row("DSL modules", ", ".join(m.name for m in env.modules if m.name))
     table.add_row("Backends", ", ".join(env.backends))
     table.add_row("Passes", ", ".join(type(p).__name__ for p in env.passes))
-    table.add_row("Adapters", ", ".join(env.adapters.keys()))
+    table.add_row("Types", ", ".join(_type_name(t) for t in env.types.values()))
 
     table.add_row()
     build_source = _find_build_source(path)

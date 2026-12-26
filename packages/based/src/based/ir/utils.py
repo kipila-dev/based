@@ -4,9 +4,12 @@
 import dataclasses
 from collections.abc import Callable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, cast, overload
-
-from based.ir.graph import ImmutableMapping
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    cast,
+    overload,
+)
 
 if TYPE_CHECKING:
     from _typeshed import DataclassInstance
@@ -14,17 +17,25 @@ if TYPE_CHECKING:
 __all__ = ["get_config", "walk_build_graph"]
 
 
-def walk_build_graph(
+def walk_build_graph[T](
+    obj: T,
+    visitor: Callable[[Any], Any],
+    *,
+    seen: set[int] | None = None,
+) -> T:
+    """Walk the build graph recursively and apply `visitor` to each node.
+
+    Return a transformed copy of the build graph.
+    """
+    return cast("T", _walk_build_graph(obj, visitor, seen=seen))
+
+
+def _walk_build_graph(
     obj: object,
     visitor: Callable[[object], object],
     *,
     seen: set[int] | None = None,
 ) -> object:
-    """Walks the build graph recursively and applies `visitor` to each node.
-
-    Returns:
-        A transformed copy of the build graph.
-    """
     if seen is None:
         seen = set()
 
@@ -51,7 +62,7 @@ def walk_build_graph(
 
 @overload
 def get_config(
-    config: ImmutableMapping[str, object],
+    config: tuple[tuple[str, object], ...],
     key: str,
     default: str,
     *,
@@ -61,7 +72,7 @@ def get_config(
 
 @overload
 def get_config(
-    config: ImmutableMapping[str, object],
+    config: tuple[tuple[str, object], ...],
     key: str,
     default: bool,  # noqa: FBT001
     *,
@@ -71,7 +82,7 @@ def get_config(
 
 @overload
 def get_config(
-    config: ImmutableMapping[str, object],
+    config: tuple[tuple[str, object], ...],
     key: str,
     default: int,
     *,
@@ -80,14 +91,14 @@ def get_config(
 
 
 def get_config[T](
-    config: ImmutableMapping[str, object],
+    config: tuple[tuple[str, object], ...],
     key: str,
     default: T,
     *,
     strip: bool = True,
 ) -> T:
-    """Retrieves a value from a configuration dictionary with type validation."""
-    value = config.get(key)
+    """Reads a value from a configuration dictionary with type validation."""
+    value = dict(config).get(key)
     if value is None:
         return default
 

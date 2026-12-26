@@ -15,7 +15,7 @@ from based.codegen.android import (
     px,
     sp,
 )
-from based.ir import Color
+from based.codegen.model import Color
 from defusedxml.ElementTree import parse
 
 

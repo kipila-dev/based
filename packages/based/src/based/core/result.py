@@ -43,7 +43,7 @@ class CompilationResult:
 def codegen(env: Environment, graph: BuildGraph) -> CompilationResult:
     """Runs code generation for all targets in the given build graph."""
     result = CompilationResult()
-    for target in graph.targets.values():
+    for _, target in graph.targets:
         result.outputs[target.id] = {}
         for artifact in target.artifacts:
             files = env.backends[artifact.platform].codegen(target, artifact)

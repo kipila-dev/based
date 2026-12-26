@@ -4,12 +4,17 @@
 ArtifactRecord = record(
     platform=str,
     path=str,
-    config=field(dict[str, typing.Any] | None, default=None),
+    config=list[typing.Any],
 )
 
 
 def Artifact(platform: str, path: str, **config: dict) -> ArtifactRecord:
-    return ArtifactRecord(platform=platform, path=path, config=config)
+    """Creates an artifact definition."""
+    return ArtifactRecord(
+        platform=platform,
+        path=path,
+        config=[(k, v) for k, v in config.items()],
+    )
 
 
 def target(

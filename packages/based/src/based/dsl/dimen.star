@@ -1,46 +1,30 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-_DimensionKind = enum("spacing", "size", "font")
-DimensionKind = struct(
-    Spacing=_DimensionKind("spacing"),
-    Size=_DimensionKind("size"),
-    Font=_DimensionKind("font"),
+_Unit = enum("px", "rem")
+Unit = struct(
+    Px=_Unit("px"),
+    Rem=_Unit("rem"),
 )
-DimensionRecord = record(value=int | float, kind=_DimensionKind)
-DimensionSelector = enum("default")
+
+DimensionRecord = record(value=int | float, unit=_Unit)
 
 
 def Dimension(
     value: int | float,
-    kind: _DimensionKind = DimensionKind.Size,
+    unit: _Unit = _Unit("px"),
 ) -> DimensionRecord:
     """Creates a dimension definition.
 
     Args:
         value: The numeric value.
-        kind: The semantic kind (spacing, size, font). Defaults to Size.
+        unit: The unit of measure. Defaults to px.
     """
-    return DimensionRecord(value=value, kind=kind)
-
-
-def _spacing(value: int | float) -> DimensionRecord:
-    return DimensionRecord(value=value, kind=DimensionKind.Spacing)
-
-
-def _size(value: int | float) -> DimensionRecord:
-    return DimensionRecord(value=value, kind=DimensionKind.Size)
-
-
-def _font(value: int | float) -> DimensionRecord:
-    return DimensionRecord(value=value, kind=DimensionKind.Font)
+    return DimensionRecord(value=value, unit=unit)
 
 
 dimen = struct(
     DimensionRecord=DimensionRecord,
-    DimensionSelector=DimensionSelector,
     Dimension=Dimension,
-    Spacing=_spacing,
-    Size=_size,
-    Font=_font,
+    Unit=Unit,
 )

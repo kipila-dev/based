@@ -5,17 +5,22 @@ import re
 from typing import final, override
 
 from based.codegen.apple import Appearance, AppleColor, AssetCatalog
+from based.codegen.model.color import Color
 from based.core.backend import Backend
 from based.core.io import MemorySink
-from based.ir import ArtifactNode, Color, ColorNode, ColorSelector, TargetNode
+from based.ir import ArtifactNode, ColorValue, TargetNode, TokenVariant
 from based.ir.utils import get_config
 
-_APPEARANCE_MAP: dict[ColorSelector, list[Appearance]] = {
-    "light": [],
-    "dark": [Appearance.Dark],
-    "high_contrast_light": [Appearance.HighContrast, Appearance.Light],
-    "high_contrast_dark": [Appearance.HighContrast, Appearance.Dark],
-}
+
+def _appearances(variant: TokenVariant) -> list[Appearance]:
+    appearances: list[Appearance] = []
+    if variant.contrast == "high":
+        appearances.append(Appearance.HighContrast)
+    if variant.theme == "dark":
+        appearances.append(Appearance.Dark)
+    elif variant.contrast == "high":
+        appearances.append(Appearance.Light)
+    return appearances
 
 
 def _to_pascal_case(value: str) -> str:
@@ -23,17 +28,17 @@ def _to_pascal_case(value: str) -> str:
     return "".join(w.capitalize() for w in words if w)
 
 
-def _to_color(node: ColorNode) -> Color:
-    return Color(x=node.coords[0], y=node.coords[1], z=node.coords[2], alpha=node.alpha)
-
-
 @final
 class Apple(Backend):
-    """Generates Apple Asset Catalogs from design tokens."""
+    """Generates Apple Asset Catalogs from the build graph."""
 
     @override
     def codegen(self, target: TargetNode, artifact: ArtifactNode) -> dict[str, bytes]:
-        color_tokens = (t for t in target.tokens.values() if t.kind == "color")
+        color_tokens = (
+            t
+            for t in target.tokens
+            if all(isinstance(value, ColorValue) for _, value in t.entries)
+        )
         sink = MemorySink()
 
         with AssetCatalog(
@@ -42,10 +47,13 @@ class Apple(Backend):
             sink=sink,
         ) as catalog:
             for token in color_tokens:
-                name = _to_pascal_case(token.name)
+                name = _to_pascal_case(token.path)
                 apple_colors = [
-                    AppleColor(_to_color(node), appearances=_APPEARANCE_MAP[mode])
-                    for mode, node in token.variants.items()
+                    AppleColor(
+                        Color.from_value(value),
+                        appearances=_appearances(variant),
+                    )
+                    for variant, value in token.entries
                 ]
                 catalog.colorset(name, *apple_colors)
 

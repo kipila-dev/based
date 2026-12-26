@@ -8,7 +8,7 @@ from dataclasses import InitVar, dataclass, field
 from enum import Enum
 from typing import Literal
 
-from based.ir import Color
+from based.codegen.model import Color
 
 ColorSpace = Literal["srgb", "display-p3"]
 DisplayGamut = Literal["sRGB", "display-P3"]

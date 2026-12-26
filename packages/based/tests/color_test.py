@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import pytest
-from based.ir.color import Color
+from based.codegen.model import Color
 
 
 class TestParse:

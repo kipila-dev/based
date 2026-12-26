@@ -5,16 +5,15 @@ import math
 from pathlib import Path
 from typing import final, override
 
+from based.codegen.model import Color
 from based.core.backend import Backend
 from based.core.io import MemorySink
 from based.ir import (
     ArtifactNode,
-    Color,
-    ColorNode,
-    ColorSelector,
-    DimensionKind,
-    DimensionNode,
+    ColorValue,
+    DimensionValue,
     TargetNode,
+    TokenVariant,
 )
 from based.ir.utils import get_config
 
@@ -24,22 +23,17 @@ _SUPPORTS_OKLCH = "@supports (color: oklch(0% 0 0))"
 _PREFERS_CONTRAST = "(prefers-contrast: more)"
 _PREFERS_LIGHT = "(prefers-color-scheme: light)"
 _PREFERS_DARK = "(prefers-color-scheme: dark)"
-_MEDIA_COLOR_SCHEME_QUERIES: dict[ColorSelector, str] = {
-    "light": "",
-    "dark": f"@media {_PREFERS_DARK}",
-    "high_contrast_light": f"@media {_PREFERS_CONTRAST} and {_PREFERS_LIGHT}",
-    "high_contrast_dark": f"@media {_PREFERS_CONTRAST} and {_PREFERS_DARK}",
+_MEDIA_COLOR_SCHEME_QUERIES: dict[TokenVariant, str] = {
+    TokenVariant("light", "default"): "",
+    TokenVariant("dark", "default"): f"@media {_PREFERS_DARK}",
+    TokenVariant("light", "high"): f"@media {_PREFERS_CONTRAST} and {_PREFERS_LIGHT}",
+    TokenVariant("dark", "high"): f"@media {_PREFERS_CONTRAST} and {_PREFERS_DARK}",
 }
-_ATTR_COLOR_SCHEME_SELECTORS: dict[ColorSelector, str] = {
-    "light": ':root[data-theme="light"]',
-    "dark": ':root[data-theme="dark"]',
-    "high_contrast_dark": ':root[data-theme="high-contrast-dark"]',
-    "high_contrast_light": ':root[data-theme="high-contrast-light"]',
-}
-_UNITS: dict[DimensionKind, str] = {
-    "spacing": "rem",
-    "font": "rem",
-    "size": "px",
+_ATTR_COLOR_SCHEME_SELECTORS: dict[TokenVariant, str] = {
+    TokenVariant("light", "default"): ':root[data-theme="light"]',
+    TokenVariant("dark", "default"): ':root[data-theme="dark"]',
+    TokenVariant("light", "high"): ':root[data-theme="high-contrast-light"]',
+    TokenVariant("dark", "high"): ':root[data-theme="high-contrast-dark"]',
 }
 
 
@@ -56,13 +50,8 @@ def _alpha_suffix(alpha: float) -> str:
     return "" if alpha == 1 else f" / {_fmt(alpha)}"
 
 
-def _color_to_vars(name: str, node: ColorNode) -> tuple[str, str]:
-    color = Color(
-        x=node.coords[0],
-        y=node.coords[1],
-        z=node.coords[2],
-        alpha=node.alpha,
-    )
+def _color_to_vars(name: str, value: ColorValue) -> tuple[str, str]:
+    color = Color.from_value(value)
 
     r, g, b, a_srgb = color.to_srgb_components()
     r, g, b = (round(c * 255) for c in (r, g, b))
@@ -76,8 +65,8 @@ def _color_to_vars(name: str, node: ColorNode) -> tuple[str, str]:
     return _to_var("color", name, rgb), _to_var("color", name, oklch)
 
 
-def _dimen_to_var(name: str, node: DimensionNode) -> str:
-    return _to_var("dimen", name, f"{node.value}{_UNITS[node.kind]}")
+def _dimen_to_var(name: str, node: DimensionValue) -> str:
+    return _to_var("dimen", name, f"{node.value}{node.unit}")
 
 
 def _indent(text: str | list[str], level: int = 1) -> str:
@@ -99,7 +88,7 @@ def _wrap(body: str, *wrappers: str) -> str:
     return body
 
 
-def _render_media_color_scheme(selector_to_vars: dict[ColorSelector, list[str]]) -> str:
+def _render_media_color_scheme(selector_to_vars: dict[TokenVariant, list[str]]) -> str:
     blocks = [
         _wrap(_block(":root", v), _MEDIA_COLOR_SCHEME_QUERIES[s])
         for s, v in selector_to_vars.items()
@@ -108,7 +97,7 @@ def _render_media_color_scheme(selector_to_vars: dict[ColorSelector, list[str]])
     return "\n\n".join(blocks)
 
 
-def _render_attr_color_scheme(selector_to_vars: dict[ColorSelector, list[str]]) -> str:
+def _render_attr_color_scheme(selector_to_vars: dict[TokenVariant, list[str]]) -> str:
     blocks = [
         _block(_ATTR_COLOR_SCHEME_SELECTORS[s], v)
         for s, v in selector_to_vars.items()
@@ -117,7 +106,7 @@ def _render_attr_color_scheme(selector_to_vars: dict[ColorSelector, list[str]]) 
     return "\n\n".join(blocks)
 
 
-def _render_color_scheme(selector_to_vars: dict[ColorSelector, list[str]]) -> str:
+def _render_color_scheme(selector_to_vars: dict[TokenVariant, list[str]]) -> str:
     return "\n\n".join(
         b
         for b in (
@@ -128,7 +117,7 @@ def _render_color_scheme(selector_to_vars: dict[ColorSelector, list[str]]) -> st
     )
 
 
-def _empty_color_scheme_vars() -> dict[ColorSelector, list[str]]:
+def _empty_color_scheme_vars() -> dict[TokenVariant, list[str]]:
     return {s: [] for s in _MEDIA_COLOR_SCHEME_QUERIES}
 
 
@@ -142,14 +131,14 @@ class CSS(Backend):
         oklch = _empty_color_scheme_vars()
         dimensions: list[str] = []
 
-        for token in target.tokens.values():
-            if token.kind == "color":
-                for selector, node in token.variants.items():
-                    rgb_var, oklch_var = _color_to_vars(token.name, node)
-                    rgb[selector].append(rgb_var)
-                    oklch[selector].append(oklch_var)
-            elif token.kind == "dimension":
-                dimensions.append(_dimen_to_var(token.name, token.variants["default"]))
+        for token in target.tokens:
+            for variant, node in token.entries:
+                if isinstance(node, ColorValue):
+                    rgb_var, oklch_var = _color_to_vars(token.path, node)
+                    rgb[variant].append(rgb_var)
+                    oklch[variant].append(oklch_var)
+                elif isinstance(node, DimensionValue) and variant == TokenVariant():
+                    dimensions.append(_dimen_to_var(token.path, node))
 
         sections = [
             _block(":root", dimensions),

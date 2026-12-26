@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 from dataclasses import dataclass
-from typing import final
-
-from pydantic import TypeAdapter
+from typing import Any, final
 
 from based.core.backend import Backend
 from based.core.dsl import Module
@@ -19,6 +17,6 @@ class Environment:
     """Global build configuration."""
 
     modules: list[Module]
-    adapters: dict[str, TypeAdapter[object]]
+    types: dict[str, Any]
     passes: list[Pass]
     backends: dict[str, Backend]

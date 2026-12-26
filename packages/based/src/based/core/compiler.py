@@ -14,7 +14,6 @@ from based.pas.validation import (
     PlatformSupport,
     TargetFilter,
     TargetValidation,
-    TokenNameValidator,
 )
 
 if TYPE_CHECKING:
@@ -40,7 +39,6 @@ def standard_pipeline(
         TargetValidation(),
         PlatformSupport(env),
         ArtifactValidation(),
-        TokenNameValidator(),
     ]
 
 

@@ -2,29 +2,32 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import dataclasses
-from typing import cast, final, override
+from typing import final, override
 
 import coloraide
 
 from based.core.pas import Pass
-from based.ir import BuildGraph, ColorNode
+from based.ir import BuildGraph, ColorValue
 from based.ir.utils import walk_build_graph
 
 __all__ = ["ColorCanonicalizer"]
 
 
 def _normalize_color_node(node: object) -> object:
-    if not isinstance(node, ColorNode) or node.space == "xyz-d65":
+    if not isinstance(node, ColorValue) or node.space == "xyz-d65":
+        # Not a color or already normalized.
         return node
 
-    color = coloraide.Color(node.space, node.coords, alpha=node.alpha).convert(
-        "xyz-d65",
-    )
+    color = coloraide.Color(
+        node.space,
+        node.components,
+        alpha=node.alpha,
+    ).convert("xyz-d65")
 
-    coords = color.coords()
+    components = color.coords()
 
     changes = {
-        "coords": (coords[0], coords[1], coords[2]),
+        "components": (components[0], components[1], components[2]),
         "alpha": color.alpha(),
         "space": "xyz-d65",
     }
@@ -38,4 +41,4 @@ class ColorCanonicalizer(Pass):
 
     @override
     def run(self, graph: BuildGraph) -> BuildGraph:
-        return cast("BuildGraph", walk_build_graph(graph, _normalize_color_node))
+        return walk_build_graph(graph, _normalize_color_node)

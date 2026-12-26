@@ -2,5 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("color", "ColorRecord", "Color", "ColorSpace", "color")
-load("dimen", "DimensionRecord", "Dimension", "DimensionKind", "dimen")
+load("dimen", "DimensionRecord", "Dimension", "dimen")
+load("number", "NumberRecord", "Number", "number")
 load("stdlib", "TokenRecord", "ArtifactRecord", "Artifact", "Token", "target")

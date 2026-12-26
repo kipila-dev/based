@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import dataclasses
-import re
 from typing import final, override
 
 from based.core.environment import Environment
@@ -16,7 +15,6 @@ __all__ = [
     "PlatformSupport",
     "TargetFilter",
     "TargetValidation",
-    "TokenNameValidator",
 ]
 
 
@@ -35,14 +33,14 @@ class TargetFilter(Pass):
         if not self._active_targets:
             return graph
 
-        all_targets = [t.id for t in graph.targets.values()]
+        all_targets = [target.id for _, target in graph.targets]
         unknown_targets = [t for t in self._active_targets if t not in all_targets]
         if unknown_targets:
             noun = "target" if len(unknown_targets) == 1 else "targets"
             msg = f"Unknown {noun}: {', '.join(unknown_targets)}"
             raise BasedError(msg)
 
-        targets = {k: v for k, v in graph.targets.items() if k in self._active_targets}
+        targets = tuple((k, v) for k, v in graph.targets if k in self._active_targets)
         return dataclasses.replace(graph, targets=targets)
 
 
@@ -56,7 +54,7 @@ class TargetValidation(Pass):
             msg = "No targets defined in the build configuration"
             raise BasedError(msg)
 
-        empty_targets = [t.id for t in graph.targets.values() if not t.tokens]
+        empty_targets = [target.id for _, target in graph.targets if not target.tokens]
         if empty_targets:
             noun = "target" if len(empty_targets) == 1 else "targets"
             msg = f"Empty {noun}: {', '.join(empty_targets)}"
@@ -71,7 +69,7 @@ class ArtifactValidation(Pass):
 
     @override
     def run(self, graph: BuildGraph) -> BuildGraph:
-        for target in graph.targets.values():
+        for _, target in graph.targets:
             for artifact in target.artifacts:
                 try:
                     normalize_path(artifact.path)
@@ -90,9 +88,7 @@ class PlatformSupport(Pass):
     @override
     def run(self, graph: BuildGraph) -> BuildGraph:
         all_platforms = self._env.backends.keys()
-        active_platforms = {
-            a.platform for t in graph.targets.values() for a in t.artifacts
-        }
+        active_platforms = {a.platform for _, t in graph.targets for a in t.artifacts}
         unknown_platforms = active_platforms - all_platforms
 
         if unknown_platforms:
@@ -100,20 +96,4 @@ class PlatformSupport(Pass):
             msg = f"No backend registered for platforms: {platforms}"
             raise BasedError(msg)
 
-        return graph
-
-
-@final
-class TokenNameValidator(Pass):
-    """Verifies that every token name follows dot notation."""
-
-    _pattern = re.compile(r"[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)*")
-
-    @override
-    def run(self, graph: BuildGraph) -> BuildGraph:
-        for target in graph.targets.values():
-            for token in target.tokens.values():
-                if not self._pattern.fullmatch(token.name):
-                    msg = f"Invalid token name: '{token.name}'"
-                    raise BasedError(msg)
         return graph

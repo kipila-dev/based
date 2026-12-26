@@ -1,57 +1,97 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-load("color", "ColorRecord", "ColorSelector")
-load("dimen", "DimensionRecord", "DimensionSelector")
+load("color", "ColorRecord")
+load("dimen", "DimensionRecord")
+load("number", "NumberRecord")
 
-_AnySelector = [ColorSelector, DimensionSelector]
-_AnyValue = [ColorRecord, DimensionRecord]
-
-_TokenKind = enum("color", "dimension")
-TokenKind = struct(
-    Color=_TokenKind("color"),
-    Dimension=_TokenKind("dimension"),
+_Theme = enum("light", "dark")
+Theme = struct(
+    Light=_Theme("light"),
+    Dark=_Theme("dark"),
+)
+_Contrast = enum("default", "high")
+Contrast = struct(
+    Default=_Contrast("default"),
+    High=_Contrast("high"),
 )
 
+TokenVariantRecord = record(theme=_Theme, contrast=_Contrast)
+
+_VARIANTS = {
+    "light": TokenVariantRecord(theme=_Theme("light"), contrast=_Contrast("default")),
+    "dark": TokenVariantRecord(theme=_Theme("dark"), contrast=_Contrast("default")),
+    "high_contrast_light": TokenVariantRecord(
+        theme=_Theme("light"), contrast=_Contrast("high")
+    ),
+    "high_contrast_dark": TokenVariantRecord(
+        theme=_Theme("dark"), contrast=_Contrast("high")
+    ),
+}
+
+_TokenKind = enum("token.color", "token.dimension", "token.number")
+
 TokenRecord = record(
-    name=str,
-    kind=_TokenKind,
-    variants=dict[_AnySelector, _AnyValue],
+    path=str,
+    entries=list[typing.Any],
     annotations=list[typing.Any],
+    kind=_TokenKind,
 )
 
 
 def ColorToken(
-    name: str,
-    variants=dict[ColorSelector, ColorRecord],
-    annotations=list[typing.Any],
+    path: str,
+    entries: list[typing.Any],
+    annotations: list[typing.Any],
 ) -> TokenRecord:
     return TokenRecord(
-        name=name,
-        kind=TokenKind.Color,
-        variants=variants,
+        path=path,
+        entries=entries,
         annotations=annotations,
+        kind=_TokenKind("token.color"),
     )
 
 
 def DimensionToken(
-    name: str,
-    variants=dict[DimensionSelector, DimensionRecord],
-    annotations=list[typing.Any],
+    path: str,
+    entries: list[typing.Any],
+    annotations: list[typing.Any],
 ) -> TokenRecord:
     return TokenRecord(
-        name=name,
-        kind=TokenKind.Dimension,
-        variants=variants,
+        path=path,
+        entries=entries,
         annotations=annotations,
+        kind=_TokenKind("token.dimension"),
     )
+
+
+def NumberToken(
+    path: str,
+    entries: list[typing.Any],
+    annotations: list[typing.Any],
+) -> TokenRecord:
+    return TokenRecord(
+        path=path,
+        entries=entries,
+        annotations=annotations,
+        kind=_TokenKind("token.number"),
+    )
+
+
+def _variant_entries(variants: dict[str, typing.Any]) -> list[typing.Any]:
+    entries = []
+    for key, value in variants.items():
+        if key not in _VARIANTS:
+            fail("Unknown variant: '{}'".format(key))
+        entries.append((_VARIANTS[key], value))
+    return entries
 
 
 def Token(
     name: str,
-    value: _AnyValue | None = None,
+    value: typing.Any | None = None,
     annotations: typing.Any | list[typing.Any] | None = None,
-    **variants: dict[str, _AnyValue],
+    **variants: dict[str, typing.Any],
 ) -> TokenRecord:
     if isinstance(annotations, list[typing.Any]):
         annotations = annotations
@@ -62,30 +102,65 @@ def Token(
 
     if isinstance(value, ColorRecord):
         return ColorToken(
-            name=name,
-            variants={ColorSelector("light"): value},
+            path=name,
+            entries=[
+                (
+                    TokenVariantRecord(
+                        theme=_Theme("light"), contrast=_Contrast("default")
+                    ),
+                    value,
+                )
+            ],
             annotations=annotations,
         )
 
     if isinstance(value, DimensionRecord):
         return DimensionToken(
-            name=name,
-            variants={DimensionSelector("default"): value},
+            path=name,
+            entries=[
+                (
+                    TokenVariantRecord(
+                        theme=_Theme("light"), contrast=_Contrast("default")
+                    ),
+                    value,
+                )
+            ],
+            annotations=annotations,
+        )
+
+    if isinstance(value, NumberRecord):
+        return NumberToken(
+            path=name,
+            entries=[
+                (
+                    TokenVariantRecord(
+                        theme=_Theme("light"), contrast=_Contrast("default")
+                    ),
+                    value,
+                )
+            ],
             annotations=annotations,
         )
 
     if variants:
         if isinstance(variants.values()[0], ColorRecord):
             return ColorToken(
-                name=name,
-                variants={ColorSelector(k): v for k, v in variants.items()},
+                path=name,
+                entries=_variant_entries(variants),
                 annotations=annotations,
             )
 
         if isinstance(variants.values()[0], DimensionRecord):
             return DimensionToken(
-                name=name,
-                variants={DimensionSelector(k): v for k, v in variants.items()},
+                path=name,
+                entries=_variant_entries(variants),
+                annotations=annotations,
+            )
+
+        if isinstance(variants.values()[0], NumberRecord):
+            return NumberToken(
+                path=name,
+                entries=_variant_entries(variants),
                 annotations=annotations,
             )
 

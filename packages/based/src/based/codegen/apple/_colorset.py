@@ -53,7 +53,11 @@ class ColorSet(AssetNode):
             )
             raise ValueError(msg)
 
-        if frozenset({"light", "high"}) in seen and frozenset({"light"}) not in seen:
+        if (
+            frozenset({"light", "high"}) in seen
+            and frozenset({"light"}) not in seen
+            and frozenset() not in seen
+        ):
             msg = (
                 "ColorSet with [light, high] variant "
                 "must also include a [light] variant"
