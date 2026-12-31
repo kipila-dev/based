@@ -21,21 +21,21 @@ BUILD_FILE_NAME = f"build{BUILD_FILE_SUFFIX}"
 
 @runtime_checkable
 class BuildSource(Protocol):
-    """A source of build scripts addressable by filename."""
+    """A source of build files addressable by filename."""
 
     def canonicalize(self, filename: str) -> str:
-        """Returns a canonical key for the given filename.
+        """Return a canonical key for the given filename.
 
         Two filenames addressing the same file must produce the same keys.
         Two filenames addressing distinct files must produce distinct keys.
 
         Raises:
             BasedSourceLoadError: If the filename does not reference a build
-            script in this source.
+            file in this source.
         """
 
     def read_text(self, filename: str) -> str:
-        """Reads the content of a build script.
+        """Read the content of a build file.
 
         Raises:
             BasedSourceLoadError: If an error occurs while attempting to read
@@ -44,7 +44,7 @@ class BuildSource(Protocol):
 
 
 class FileSystemBuildSource(BuildSource):
-    """Reads build scripts from the filesystem."""
+    """Reads build files from the filesystem."""
 
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
@@ -80,7 +80,7 @@ class FileSystemBuildSource(BuildSource):
 
 
 class DictBuildSource(BuildSource):
-    """Reads build scripts from an in-memory dictionary."""
+    """Reads build files from an in-memory dictionary."""
 
     def __init__(self, files: dict[str, str]) -> None:
         self._files: dict[str, str] = {}
