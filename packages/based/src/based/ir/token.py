@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, final, get_args
 
 __all__ = ["Contrast", "Theme", "TokenNode", "TokenValue", "TokenVariant"]
@@ -50,6 +50,7 @@ class TokenNode[V: TokenValue]:
     path: str
     entries: tuple[tuple[TokenVariant, V], ...]
     annotations: tuple[object, ...] = ()
+    provenance: str | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         if not _path_re.fullmatch(self.path):

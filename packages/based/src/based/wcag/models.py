@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, final, get_args
 
 from based.ir.color import ColorValue
@@ -21,6 +21,7 @@ class ContrastNode:
     token: TokenNode[ColorValue]
     role: Role = "text"
     level: Level = "aa"
+    provenance: str | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         valid_roles = get_args(Role.__value__)

@@ -25,13 +25,16 @@ module = (
 
 
 @module.export(name="_internal_create_target")
-def create_target(target_id: str) -> None:
+def create_target(target_id: str, provenance: str) -> None:
     if context.graph.target_for(target_id) is not None:
         msg = f"Duplicate target: '{target_id}'."
         raise BasedValidationError(msg)
     context.graph = dataclasses.replace(
         context.graph,
-        targets=(*context.graph.targets, (target_id, TargetNode(id=target_id))),
+        targets=(
+            *context.graph.targets,
+            (target_id, TargetNode(id=target_id, provenance=provenance)),
+        ),
     )
 
 

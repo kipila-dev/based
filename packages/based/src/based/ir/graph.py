@@ -17,6 +17,7 @@ class ArtifactNode:
     platform: str
     path: str
     config: tuple[tuple[str, object], ...] = field(default_factory=tuple)
+    provenance: str | None = field(default=None, compare=False)
 
 
 @final
@@ -27,6 +28,7 @@ class TargetNode:
     id: str
     tokens: tuple[TokenNode, ...] = field(default_factory=tuple)
     artifacts: tuple[ArtifactNode, ...] = field(default_factory=tuple)
+    provenance: str | None = field(default=None, compare=False)
 
 
 @final

@@ -36,6 +36,7 @@ TokenRecord = record(
     entries=list[typing.Any],
     annotations=list[typing.Any],
     kind=_TokenKind,
+    provenance=str,
 )
 
 
@@ -49,6 +50,7 @@ def ColorToken(
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.color"),
+        provenance=call_stack(),
     )
 
 
@@ -62,6 +64,7 @@ def DimensionToken(
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.dimension"),
+        provenance=call_stack(),
     )
 
 
@@ -75,6 +78,7 @@ def NumberToken(
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.number"),
+        provenance=call_stack(),
     )
 
 

@@ -31,6 +31,7 @@ _DIALECT.enable_f_strings = True
 
 _GLOBALS = starlark.Globals.standard().extended_by(
     [
+        starlark.LibraryExtension.CallStack,
         starlark.LibraryExtension.EnumType,
         starlark.LibraryExtension.Filter,
         starlark.LibraryExtension.Json,
@@ -121,7 +122,7 @@ def _build_dsl(
             content = build_source.read_text(filename)
             loading.append(key)
             try:
-                module = Module(filename)
+                module = Module(name=key)
                 module.starlark.append(content)
                 return _build_module(module, loader)
             finally:

@@ -17,7 +17,7 @@ Level = struct(
     AAA=_Level("aaa"),
 )
 
-ContrastRecord = record(token=TokenRecord, role=_Role, level=_Level)
+ContrastRecord = record(token=TokenRecord, role=_Role, level=_Level, provenance=str)
 
 
 def contrast(
@@ -32,9 +32,11 @@ def contrast(
             entries=token.entries,
             annotations=[],
             kind=token.kind,
+            provenance=token.provenance,
         ),
         role=role,
         level=level,
+        provenance=call_stack(),
     )
 
 
