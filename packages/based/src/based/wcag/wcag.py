@@ -83,7 +83,7 @@ def _validate_contrast(
                 f"'{token.path}' against '{contrast.token.path}' "
                 f"is {contrast_ratio:.2f}:1, requires ≥ {required_contrast:.1f}:1"
             )
-            errors.append(BasedValidationError(msg))
+            errors.append(BasedValidationError(msg, span=contrast.span))
 
     return errors
 
