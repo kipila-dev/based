@@ -2,10 +2,7 @@
 
 [<img src="https://badges.ws/pypi/v/basedbuild" />](https://pypi.org/project/basedbuild/)
 [<img src="https://badges.ws/pypi/python/basedbuild" />](https://pypi.org/project/basedbuild/)
-[<img src="https://badges.ws/pypi/implementation/basedbuild" />](https://pypi.org/project/basedbuild/)
-[<img src="https://badges.ws/pypi/wheel/basedbuild" />](https://pypi.org/project/basedbuild/)
 [<img src="https://badges.ws/pypi/dt/basedbuild" />](https://pypi.org/project/basedbuild/)
-[<img src="https://badges.ws/maintenance/yes/2026" />](https://github.com/kipila-dev/based)
 
 `based` is a build system for design tokens. Starlark build scripts compile to
 multiplatform code, with WCAG contrast validation enforced at build time.
