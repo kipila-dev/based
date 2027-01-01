@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
@@ -82,14 +83,15 @@ class FileSystemBuildSource(BuildSource):
 class DictBuildSource(BuildSource):
     """Reads build files from an in-memory dictionary."""
 
-    def __init__(self, files: dict[str, str]) -> None:
-        self._files: dict[str, str] = {}
+    def __init__(self, files: Mapping[str, str | bytes]) -> None:
+        self._files: dict[str, bytes] = {}
         for name, content in files.items():
             key = self._key(name)
             if key in self._files:
                 msg = f"Duplicate file: '{name}' normalizes to '{key}'."
                 raise ValueError(msg)
-            self._files[key] = content
+            encoded = content.encode("utf-8") if isinstance(content, str) else content
+            self._files[key] = encoded
 
     @staticmethod
     def _key(name: str) -> str:
@@ -106,4 +108,9 @@ class DictBuildSource(BuildSource):
         return key
 
     def read_text(self, filename: str) -> str:
-        return self._files[self.canonicalize(filename)]
+        target = self.canonicalize(filename)
+        try:
+            return self._files[target].decode("utf-8")
+        except UnicodeDecodeError as e:
+            msg = f"Could not read '{target}': {e}"
+            raise BasedSourceLoadError(msg) from e

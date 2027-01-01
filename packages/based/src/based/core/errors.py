@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
+from based.ir.span import SourceSpan
+
 __all__ = [
     "BasedError",
     "BasedEvalError",
@@ -13,6 +15,10 @@ __all__ = [
 
 class BasedError(Exception):
     """Base class for all errors."""
+
+    def __init__(self, message: str, *, span: SourceSpan | None = None) -> None:
+        super().__init__(message)
+        self.span = span
 
 
 class BasedPluginLoadError(BasedError):

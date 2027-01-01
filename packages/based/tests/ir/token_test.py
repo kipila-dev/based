@@ -7,6 +7,7 @@ from typing import final, get_args
 
 import pytest
 from based.ir import Contrast, Theme, TokenNode, TokenValue, TokenVariant
+from based.ir.span import SourceSpan
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -135,3 +136,17 @@ def test_token_node_normalizes_entry_order(perm: tuple[tuple[Theme, Contrast]]):
     assert node.entries == expected_entries
     for variant, value in expected_entries:
         assert node.entry_for(variant) is value
+
+
+def test_token_node_span_excluded_from_equality_and_hash():
+    plain = TokenNode(
+        "primary",
+        ((TokenVariant(), _DummyValue()),),
+    )
+    with_span = TokenNode(
+        "primary",
+        ((TokenVariant(), _DummyValue()),),
+        span=SourceSpan("build.based", 0, 0, 0, 0),
+    )
+    assert plain == with_span
+    assert hash(plain) == hash(with_span)

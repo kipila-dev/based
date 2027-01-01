@@ -4,4 +4,12 @@
 load("color", "ColorRecord", "Color", "ColorSpace", "color")
 load("dimen", "DimensionRecord", "Dimension", "dimen")
 load("number", "NumberRecord", "Number", "number")
-load("stdlib", "TokenRecord", "ArtifactRecord", "Artifact", "Token", "target")
+load("span", "SourceSpanRecord", "SourceSpan")
+load(
+    "stdlib",
+    "TokenRecord",
+    "Token",
+    "ArtifactRecord",
+    "Artifact",
+    "target",
+)

@@ -4,6 +4,7 @@
 load("color", "ColorRecord")
 load("dimen", "DimensionRecord")
 load("number", "NumberRecord")
+load("span", "SourceSpan", "SourceSpanRecord")
 
 _Theme = enum("light", "dark")
 Theme = struct(
@@ -36,7 +37,7 @@ TokenRecord = record(
     entries=list[typing.Any],
     annotations=list[typing.Any],
     kind=_TokenKind,
-    provenance=str,
+    span=SourceSpanRecord | None,
 )
 
 
@@ -44,13 +45,14 @@ def ColorToken(
     path: str,
     entries: list[typing.Any],
     annotations: list[typing.Any],
+    span: SourceSpanRecord | None,
 ) -> TokenRecord:
     return TokenRecord(
         path=path,
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.color"),
-        provenance=call_stack(),
+        span=span,
     )
 
 
@@ -58,13 +60,14 @@ def DimensionToken(
     path: str,
     entries: list[typing.Any],
     annotations: list[typing.Any],
+    span: SourceSpanRecord | None,
 ) -> TokenRecord:
     return TokenRecord(
         path=path,
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.dimension"),
-        provenance=call_stack(),
+        span=span,
     )
 
 
@@ -72,13 +75,14 @@ def NumberToken(
     path: str,
     entries: list[typing.Any],
     annotations: list[typing.Any],
+    span: SourceSpanRecord | None,
 ) -> TokenRecord:
     return TokenRecord(
         path=path,
         entries=entries,
         annotations=annotations,
         kind=_TokenKind("token.number"),
-        provenance=call_stack(),
+        span=span,
     )
 
 
@@ -116,6 +120,7 @@ def Token(
                 )
             ],
             annotations=annotations,
+            span=SourceSpan(call_stack_frame_span(1)),
         )
 
     if isinstance(value, DimensionRecord):
@@ -130,6 +135,7 @@ def Token(
                 )
             ],
             annotations=annotations,
+            span=SourceSpan(call_stack_frame_span(1)),
         )
 
     if isinstance(value, NumberRecord):
@@ -144,6 +150,7 @@ def Token(
                 )
             ],
             annotations=annotations,
+            span=SourceSpan(call_stack_frame_span(1)),
         )
 
     if variants:
@@ -152,6 +159,7 @@ def Token(
                 path=name,
                 entries=_variant_entries(variants),
                 annotations=annotations,
+                span=SourceSpan(call_stack_frame_span(1)),
             )
 
         if isinstance(variants.values()[0], DimensionRecord):
@@ -159,6 +167,7 @@ def Token(
                 path=name,
                 entries=_variant_entries(variants),
                 annotations=annotations,
+                span=SourceSpan(call_stack_frame_span(1)),
             )
 
         if isinstance(variants.values()[0], NumberRecord):
@@ -166,6 +175,7 @@ def Token(
                 path=name,
                 entries=_variant_entries(variants),
                 annotations=annotations,
+                span=SourceSpan(call_stack_frame_span(1)),
             )
 
     fail("Token must have a value")

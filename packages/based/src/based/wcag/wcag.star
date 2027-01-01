@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
+load("span", "SourceSpan", "SourceSpanRecord")
 load("stdlib", "TokenRecord")
 
 _Role = enum("text", "large_text", "non_text")
@@ -17,7 +18,9 @@ Level = struct(
     AAA=_Level("aaa"),
 )
 
-ContrastRecord = record(token=TokenRecord, role=_Role, level=_Level, provenance=str)
+ContrastRecord = record(
+    token=TokenRecord, role=_Role, level=_Level, span=SourceSpanRecord | None
+)
 
 
 def contrast(
@@ -32,11 +35,11 @@ def contrast(
             entries=token.entries,
             annotations=[],
             kind=token.kind,
-            provenance=token.provenance,
+            span=token.span,
         ),
         role=role,
         level=level,
-        provenance=call_stack(),
+        span=SourceSpan(call_stack_frame_span(1)),
     )
 
 

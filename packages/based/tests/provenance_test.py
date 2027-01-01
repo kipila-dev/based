@@ -1,44 +1,33 @@
 # SPDX-FileCopyrightText: 2026 Kipila Ltd
 # SPDX-License-Identifier: Apache-2.0
 
-import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from textwrap import dedent
 
 import pytest
 from based.core.environment import Environment
 from based.core.frontend import evaluate
-from based.core.source import BUILD_FILE_NAME, DictBuildSource
-from based.ir import ArtifactNode, BuildGraph, ColorValue, TargetNode, TokenNode
-from based.ir.token import TokenVariant
+from based.core.source import DictBuildSource
+from based.ir import BuildGraph
+from based.ir.span import SourceSpan
 from based.pas.resolver import DictResolver
 from based.wcag.models import ContrastNode
 
-_first_frame_re = re.compile(r"^\*\s+(.+):(\d+), in ")
-
-
-def _first_frame(provenance: str) -> tuple[str, int]:
-    match = _first_frame_re.match(provenance.splitlines()[1].strip())
-    assert match is not None
-    return match.group(1), int(match.group(2))
-
-
-def _captured_source_line(provenance: str) -> str:
-    return provenance.splitlines()[2].strip()
-
 
 @pytest.fixture
-def build_graph(env: Environment) -> Callable[[dict[str, str]], BuildGraph]:
-    def build(files: dict[str, str]) -> BuildGraph:
-        return evaluate(env, DictBuildSource(files)) | DictResolver(env)
+def build_graph(env: Environment) -> Callable[[Mapping[str, str | bytes]], BuildGraph]:
+    def build(files: Mapping[str, str | bytes]) -> BuildGraph:
+        build_source = DictBuildSource(files)
+        resolver = DictResolver(env)
+        return evaluate(env, build_source) | resolver
 
     return build
 
 
 def test_factories_capture_call_site(
-    build_graph: Callable[[dict[str, str]], BuildGraph],
+    build_graph: Callable[[Mapping[str, str | bytes]], BuildGraph],
 ) -> None:
-    source = dedent("""\
+    build_based = dedent("""\
         load("color", "Color")
         load("wcag", "wcag")
 
@@ -55,39 +44,30 @@ def test_factories_capture_call_site(
             artifacts=[Artifact("css", "dist/css")],
         )
         """)
-    graph = build_graph({BUILD_FILE_NAME: source})
-    lines = source.splitlines()
-    (target_id, target) = graph.targets[0]
+
+    graph = build_graph({"build.based": build_based})
+
+    target_id, target = graph.targets[0]
     assert target_id == "acme"
-    assert _first_frame(target.provenance or "") == (BUILD_FILE_NAME, 11)
-    assert _captured_source_line(target.provenance or "") == lines[10].strip()
+    assert target.span == SourceSpan("build.based", 11, 1, 15, 2)
 
     by_path = {t.path: t for t in target.tokens}
-    assert _first_frame(by_path["background"].provenance or "") == (BUILD_FILE_NAME, 4)
-    assert (
-        _captured_source_line(by_path["background"].provenance or "")
-        == lines[3].strip()
-    )
-    assert _first_frame(by_path["primary"].provenance or "") == (BUILD_FILE_NAME, 5)
-    assert (
-        _captured_source_line(by_path["primary"].provenance or "") == lines[4].strip()
-    )
+    assert by_path["background"].span == SourceSpan("build.based", 4, 14, 4, 51)
+    assert by_path["primary"].span == SourceSpan("build.based", 5, 11, 9, 2)
 
-    (annotation,) = [
+    contrast = next(
         a for a in by_path["primary"].annotations if isinstance(a, ContrastNode)
-    ]
-    assert _first_frame(annotation.provenance or "") == (BUILD_FILE_NAME, 8)
-    assert _captured_source_line(annotation.provenance or "") == lines[7].strip()
+    )
+    assert contrast.span == SourceSpan("build.based", 8, 17, 8, 42)
 
-    (artifact,) = target.artifacts
-    assert _first_frame(artifact.provenance or "") == (BUILD_FILE_NAME, 14)
-    assert _captured_source_line(artifact.provenance or "") == lines[13].strip()
+    artifact = target.artifacts[0]
+    assert artifact.span == SourceSpan("build.based", 14, 16, 14, 43)
 
 
 def test_multi_file_points_to_defining_file(
-    build_graph: Callable[[dict[str, str]], BuildGraph],
+    build_graph: Callable[[Mapping[str, str | bytes]], BuildGraph],
 ) -> None:
-    lib = dedent("""\
+    lib_based = dedent("""\
         load("color", "Color")
         load("wcag", "wcag")
         load("stdlib", "Token")
@@ -99,7 +79,7 @@ def test_multi_file_points_to_defining_file(
             annotations=wcag.contrast(background),
         )
         """)
-    main = dedent("""\
+    build_based = dedent("""\
         load("lib.based", "background", "primary")
 
         target(
@@ -108,68 +88,21 @@ def test_multi_file_points_to_defining_file(
             artifacts=[Artifact("css", "dist/css")],
         )
         """)
-    graph = build_graph({BUILD_FILE_NAME: main, "lib.based": lib})
-    target = graph.targets[0][1]
+
+    graph = build_graph({"build.based": build_based, "lib.based": lib_based})
+
+    target_id, target = graph.targets[0]
+    assert target_id == "acme"
+    assert target.span == SourceSpan("build.based", 3, 1, 7, 2)
+
     by_path = {t.path: t for t in target.tokens}
-    assert _first_frame(by_path["background"].provenance or "") == ("lib.based", 5)
-    assert _first_frame(by_path["primary"].provenance or "") == ("lib.based", 6)
-    (annotation,) = [
+    assert by_path["background"].span == SourceSpan("lib.based", 5, 14, 5, 51)
+    assert by_path["primary"].span == SourceSpan("lib.based", 6, 11, 10, 2)
+
+    contrast = next(
         a for a in by_path["primary"].annotations if isinstance(a, ContrastNode)
-    ]
-    assert _first_frame(annotation.provenance or "") == ("lib.based", 9)
-    assert _first_frame(target.provenance or "") == (BUILD_FILE_NAME, 3)
-    assert _first_frame(target.artifacts[0].provenance or "") == (BUILD_FILE_NAME, 6)
+    )
+    assert contrast.span == SourceSpan("lib.based", 9, 17, 9, 42)
 
-
-@pytest.mark.parametrize(
-    ("make", "make_with_provenance"),
-    [
-        (
-            lambda: TargetNode(id="acme"),
-            lambda: TargetNode(id="acme", provenance="build.based:6"),
-        ),
-        (
-            lambda: ArtifactNode(platform="css", path="dist"),
-            lambda: ArtifactNode(
-                platform="css",
-                path="dist",
-                provenance="build.based:9",
-            ),
-        ),
-        (
-            lambda: TokenNode(
-                "primary",
-                ((TokenVariant(), ColorValue((0.5, 0.1, 0.2))),),
-            ),
-            lambda: TokenNode(
-                "primary",
-                ((TokenVariant(), ColorValue((0.5, 0.1, 0.2))),),
-                provenance="build.based:4",
-            ),
-        ),
-        (
-            lambda: ContrastNode(
-                token=TokenNode(
-                    "background",
-                    ((TokenVariant(), ColorValue((1.0, 1.0, 1.0))),),
-                ),
-            ),
-            lambda: ContrastNode(
-                token=TokenNode(
-                    "background",
-                    ((TokenVariant(), ColorValue((1.0, 1.0, 1.0))),),
-                ),
-                provenance="build.based:8",
-            ),
-        ),
-    ],
-    ids=["TargetNode", "ArtifactNode", "TokenNode", "ContrastNode"],
-)
-def test_provenance_excluded_from_equality_and_hash(
-    make: Callable[[], object],
-    make_with_provenance: Callable[[], object],
-) -> None:
-    plain = make()
-    with_provenance = make_with_provenance()
-    assert plain == with_provenance
-    assert hash(plain) == hash(with_provenance)
+    artifact = target.artifacts[0]
+    assert artifact.span == SourceSpan("build.based", 6, 16, 6, 43)

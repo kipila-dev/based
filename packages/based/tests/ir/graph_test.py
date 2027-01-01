@@ -2,16 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import pytest
-from based.ir import BuildGraph, TargetNode
-
-
-def _target(target_id: str) -> TargetNode:
-    return TargetNode(id=target_id)
+from based.ir import ArtifactNode, BuildGraph, TargetNode
+from based.ir.span import SourceSpan
 
 
 def _graph(*target_ids: str) -> BuildGraph:
     return BuildGraph(
-        targets=tuple((target_id, _target(target_id)) for target_id in target_ids),
+        targets=tuple((target_id, TargetNode(target_id)) for target_id in target_ids),
     )
 
 
@@ -54,3 +51,24 @@ def test_duplicate_target_ids_are_rejected(target_ids):
 def test_target_key_must_match_target_id():
     with pytest.raises(ValueError, match="does not match"):
         BuildGraph(targets=(("alpha", TargetNode(id="beta")),))
+
+
+def test_target_node_span_excluded_from_equality_and_hash():
+    plain = TargetNode("acme")
+    with_span = TargetNode(
+        "acme",
+        span=SourceSpan("build.based", 0, 0, 0, 0),
+    )
+    assert plain == with_span
+    assert hash(plain) == hash(with_span)
+
+
+def test_artifact_node_span_excluded_from_equality_and_hash():
+    plain = ArtifactNode("acme", "dist/")
+    with_span = ArtifactNode(
+        "acme",
+        "dist/",
+        span=SourceSpan("build.based", 0, 0, 0, 0),
+    )
+    assert plain == with_span
+    assert hash(plain) == hash(with_span)

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from typing import Literal, final, get_args
 
 from based.ir.color import ColorValue
+from based.ir.span import SourceSpan
 from based.ir.token import TokenNode
 
 __all__ = ["ContrastNode", "Level", "Role"]
@@ -21,7 +22,7 @@ class ContrastNode:
     token: TokenNode[ColorValue]
     role: Role = "text"
     level: Level = "aa"
-    provenance: str | None = field(default=None, compare=False)
+    span: SourceSpan | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         valid_roles = get_args(Role.__value__)

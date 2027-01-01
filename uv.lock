@@ -48,9 +48,9 @@ name = "basedbuild"
 source = { editable = "packages/based" }
 dependencies = [
     { name = "coloraide" },
+    { name = "kipila-starlark-pyo3" },
     { name = "msgspec" },
     { name = "rich" },
-    { name = "starlark-pyo3" },
     { name = "typer" },
 ]
 
@@ -64,9 +64,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "coloraide", specifier = ">=8.17.0" },
+    { name = "kipila-starlark-pyo3", specifier = ">=0.1.0" },
     { name = "msgspec", specifier = ">=0.23.0" },
     { name = "rich", specifier = ">=15.0.0" },
-    { name = "starlark-pyo3", specifier = ">=2026.1.0" },
     { name = "typer", specifier = ">=0.29.0" },
 ]
 
@@ -262,6 +262,40 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "kipila-starlark-pyo3"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/25/93/8a3caa59bf026fb8451a50e31290777cd01eaa28190b0a38728e221f7351/kipila_starlark_pyo3-0.1.0.tar.gz", hash = "sha256:d0949f66af3fe9351506f64242746e4c6b83a7eee96169f36a833ba1839f0868", size = 47839, upload-time = "2027-01-01T02:30:22.62Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/af/64/1692e9f3f5eb91f3d21d3ec4ef6367881b60511b57bbfd71d12b9e536eb5/kipila_starlark_pyo3-0.1.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:6a5bc2e28786a978ee1faf36615d3e83a81eb322f0ddab56d39cbfc5c3514310", size = 2963305, upload-time = "2027-01-01T02:29:42.955Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/d1/2b673c35b75df3bc845fb8d6f273a2cd0769f2a4843c85ef8b94a098f961/kipila_starlark_pyo3-0.1.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:4336de7d0d4406c8c313a9b7b716bdb8a15a35242fc9cb90a68d0ff6c3ae8816", size = 3672085, upload-time = "2027-01-01T02:29:44.46Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/84/3d40faa43354e69264a9137cb539393ae7534b5b5022284e68c69b3f4a98/kipila_starlark_pyo3-0.1.0-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:9fcd106ca9290098147b25081f17248e8bd560cc0c4fb4444e06da57c8a3bb04", size = 3429634, upload-time = "2027-01-01T02:29:46.32Z" },
+    { url = "https://files.pythonhosted.org/packages/38/d8/d9ed705237516392a35a358152b645a8ca42c9ac24b4103cfb962ce578f9/kipila_starlark_pyo3-0.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a9daf614846e7580cf1ece00818ea1b1686c11e9799e2bd4fe0480069be19afa", size = 3441319, upload-time = "2027-01-01T02:29:47.792Z" },
+    { url = "https://files.pythonhosted.org/packages/61/cf/ec267757b9d20969f62e391bfa4ddfd29d85c04e2b33408dad88fc229013/kipila_starlark_pyo3-0.1.0-cp312-cp312-win_amd64.whl", hash = "sha256:e88dc07cdf2e02aae112b798e589848b509201466c20af6a7f5a9404a0163613", size = 2667792, upload-time = "2027-01-01T02:29:49.513Z" },
+    { url = "https://files.pythonhosted.org/packages/91/98/eedfd4410bc312c3f0c6bb7571b29978246304d2412f7a8433974bdb940c/kipila_starlark_pyo3-0.1.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:c976366790d5f22b9ae68731e4a5e6711823f8fdec99eba1f9a42fa28ccaa7a4", size = 2964172, upload-time = "2027-01-01T02:29:50.944Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/15/c15b72b5256df257c2338720c93349a2007df77c84368093466aa34aecb5/kipila_starlark_pyo3-0.1.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:e693f8ecca68354d05ee29f09851b9b4faf00f8ca18b93d5b7c16d3817f7bb7f", size = 3673308, upload-time = "2027-01-01T02:29:52.474Z" },
+    { url = "https://files.pythonhosted.org/packages/21/d4/96e3b660b040fb9c0f39dcce9ee3c34942226ca78cc5950a0e880ff4119f/kipila_starlark_pyo3-0.1.0-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:2e51c87efa6b19145ac2ec770bcc363f35fa95f99482563c79e52b936778f0b9", size = 3431021, upload-time = "2027-01-01T02:29:53.959Z" },
+    { url = "https://files.pythonhosted.org/packages/db/79/bae53377ba541585f16e6e7433b9dc2f1d117ab24f93884e05c09b324851/kipila_starlark_pyo3-0.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0531115caeef6194a1e1644ebcfe9c6138676376b2bd39622aa60f22230aff1d", size = 3440451, upload-time = "2027-01-01T02:29:55.893Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/ca/71e5ad7d2c85a2b192c30215ab080299d96db799ce46b69d883931a3d226/kipila_starlark_pyo3-0.1.0-cp313-cp313-win_amd64.whl", hash = "sha256:139319e856376da57ab10b193ade37661d2a9a00dde6dc5564512c2933a7a448", size = 2667967, upload-time = "2027-01-01T02:29:57.621Z" },
+    { url = "https://files.pythonhosted.org/packages/68/c1/c8271f1be68db7828d6e5a29cfcbf52e759f5706b581f886c1830dc38421/kipila_starlark_pyo3-0.1.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:03571e728542921d333c839ec5f99923da91b49b2642890a79b941b5619cbcee", size = 2964809, upload-time = "2027-01-01T02:29:59.152Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/a6/316a2207917b92ce1ec216636c53083592e68742520be2bd2a8606cb4162/kipila_starlark_pyo3-0.1.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c919bef36e8a4bb2b34ca43c3c0e4f3ea6e876e83177266c4b9d50a236b40ab", size = 3673756, upload-time = "2027-01-01T02:30:00.716Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/39/2e5cfc9973f564032d1c3ff5c77e465b940710f2a691ea6ee1a5033aa1fd/kipila_starlark_pyo3-0.1.0-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:da0c529ebd0d0562444c11cf2936a2bb3a8b668e000296e9c33d34c823a2539c", size = 3433297, upload-time = "2027-01-01T02:30:02.197Z" },
+    { url = "https://files.pythonhosted.org/packages/93/37/9ee535400657ef8505aac0db49c5309844306d91b8949f6044f269e0a208/kipila_starlark_pyo3-0.1.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:10be324a810635231086ed7a4426f12a114ce06f3984d9deaf149e47ac5b3aee", size = 3442322, upload-time = "2027-01-01T02:30:03.878Z" },
+    { url = "https://files.pythonhosted.org/packages/51/da/fced0fd17f4c9dbe87566801f269141c75a97478568553a394b7764b4aea/kipila_starlark_pyo3-0.1.0-cp314-cp314-win_amd64.whl", hash = "sha256:f8a97b8b86acf44767c4dd435c92692d8cc36ccfc55d2f41616474301e71a412", size = 2668928, upload-time = "2027-01-01T02:30:05.37Z" },
+    { url = "https://files.pythonhosted.org/packages/90/2c/d8c98a0a518ee89f8a8603b43390685b6d19f1e9df0bb2d5e9d031bed52b/kipila_starlark_pyo3-0.1.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a2f66aff590f2469609620394c5a1a21202676cc240333734fee3ecefb48cef4", size = 3440309, upload-time = "2027-01-01T02:30:06.919Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/54/ee780a21116e4fa8a57fd1f7da60466a7fbeff50f268a7a42026310b577e/kipila_starlark_pyo3-0.1.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:4b411eb3a8e4fdf19fd460881b7eb3731740b7cc021c803c9f23d38643ad2d2b", size = 2966116, upload-time = "2027-01-01T02:30:08.416Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/99/80650b65b1b137c73531dc248e185965894e82d8aa65bca67196e1198693/kipila_starlark_pyo3-0.1.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f27cf347ad9883b9e461f38aec1efeccc7fa34a93619fc769d0ec4012fe5c447", size = 3674971, upload-time = "2027-01-01T02:30:10.055Z" },
+    { url = "https://files.pythonhosted.org/packages/49/2a/700e818eee17c2a710a32bb93f200b7926868747ceb033a16925601a787b/kipila_starlark_pyo3-0.1.0-cp315-cp315-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:0688c3c2dc64b31028446f82d6a2d594e7470cbe6996201764c8e4d4db5fb7c9", size = 3434875, upload-time = "2027-01-01T02:30:11.758Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/27/1dcd90e51181a11e839e6e0de85743ab6a10218a4e3d5f3dcfa4a35fe68f/kipila_starlark_pyo3-0.1.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:2df75513a8e2bb25ed581ee226b544b64d495ceb8bc757107fa9429d95e24dba", size = 3442650, upload-time = "2027-01-01T02:30:13.303Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/17/db5db322f9742e780dbf53fa01e5dff50aeb15f25027b4ac885929dbb2d1/kipila_starlark_pyo3-0.1.0-cp315-cp315-win_amd64.whl", hash = "sha256:45fa2a90806ac7f26f203aedc43da35c8ae004109292e8333ebb3868a5dbd66d", size = 2669370, upload-time = "2027-01-01T02:30:14.926Z" },
+    { url = "https://files.pythonhosted.org/packages/89/ca/3bb08ef78f8476df650019c8fd68ad46f138150507de85ff20315531faae/kipila_starlark_pyo3-0.1.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:b5baecfda62741cccb7032890c65aec092fd70b45461d4e67b05003101b92986", size = 2962691, upload-time = "2027-01-01T02:30:16.673Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/97/2ed211407ea3f04534d1239f1642a36dd2af1b33da312a9487614dea9fa4/kipila_starlark_pyo3-0.1.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:9dec02014bab4b14798f37a66b9e0a23b2205271346936ae775989c3caff63d9", size = 3437745, upload-time = "2027-01-01T02:30:18.134Z" },
 ]
 
 [[package]]
@@ -712,34 +746,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz", hash = "sha256:25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88", size = 30594, upload-time = "2021-05-16T22:03:42.897Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl", hash = "sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0", size = 29575, upload-time = "2021-05-16T22:03:41.177Z" },
-]
-
-[[package]]
-name = "starlark-pyo3"
-version = "2026.1.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/20/fe/824d5c2b189bdff7733c7d2933967bd9fce86cb11cf655dfb507f74dbd79/starlark_pyo3-2026.1.3.tar.gz", hash = "sha256:3e6735dfc767d1fd5a61fc3861e6d8b404b0166d1e32ce7ecd379d58e2644e54", size = 49534, upload-time = "2026-10-19T22:10:56.86Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e3/2c/ecf5647b21f23ce60f434785e9bde2b8d6bc5ae49bf32ed1aa8bd37e8baa/starlark_pyo3-2026.1.3-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:89b557e18ce9337feebbfcd2cd0eb637020440991fd48d6ae4e3f639f06c078f", size = 2957776, upload-time = "2026-10-19T22:10:17.963Z" },
-    { url = "https://files.pythonhosted.org/packages/ff/ff/cb3a57bc9771b8e552d37670028d255e246b56dcbe793f3e83a39e681f69/starlark_pyo3-2026.1.3-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:5da53e4c1cc265ed1acf55a2ca7b27c0e841f18a852635d573d2a0b2401d8f27", size = 3677882, upload-time = "2026-10-19T22:10:19.831Z" },
-    { url = "https://files.pythonhosted.org/packages/51/ee/f0e0adbefd06710ae3d2c3c7d63ba57a8f920784f4e1ea436ef08a0a730e/starlark_pyo3-2026.1.3-cp312-cp312-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:413400bee45990bab032c5c7ad4fba51fe907df75f5ce89fdf8013de8e032597", size = 3460702, upload-time = "2026-10-19T22:10:21.896Z" },
-    { url = "https://files.pythonhosted.org/packages/2f/25/c4aec42f8974e1a5095f7e3378669ae83d81e3c6680766ee43c87db6429d/starlark_pyo3-2026.1.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:6ba8e1036211ca5e921f38e8f78f53da6d56d0617e4b7e127436cf53bd252011", size = 3457608, upload-time = "2026-10-19T22:10:23.738Z" },
-    { url = "https://files.pythonhosted.org/packages/39/0f/e5a97049e65989686d5f1bd0171333de1cd0acde8ef2c6adf90f7346ed67/starlark_pyo3-2026.1.3-cp312-cp312-win_amd64.whl", hash = "sha256:ddef2d98ecca2e03df2458054379ba3e3af891211f3e840ce246802b3e0471d0", size = 2675734, upload-time = "2026-10-19T22:10:25.496Z" },
-    { url = "https://files.pythonhosted.org/packages/0d/87/c3faeda3e05721ef020f4b0c3811b77ac367a3d6b36d0062b9881994a162/starlark_pyo3-2026.1.3-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:c5c341f7918a7fa584b9d540024bbc18cdcf4ee5dd6ab617f584ebc0473d59be", size = 2955771, upload-time = "2026-10-19T22:10:27.248Z" },
-    { url = "https://files.pythonhosted.org/packages/7e/59/43cb3e6cc44e3ddeaafc47d1c5c433e6b1196061b42f352528f472bb7358/starlark_pyo3-2026.1.3-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:10f3b2588930c66874e4aa0398d3e14cb638d4fc5ca370ebe04c6f4fc69327af", size = 3677504, upload-time = "2026-10-19T22:10:29.092Z" },
-    { url = "https://files.pythonhosted.org/packages/84/b1/7de5e9dc2dde3fd9e23ceb2f65b2410c804009e7f08d5ae7c93be83c0f6b/starlark_pyo3-2026.1.3-cp313-cp313-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:6366d6d3bdda52331c1988abfad0642334fb225c802207638397cc2440ce3ea5", size = 3459745, upload-time = "2026-10-19T22:10:30.958Z" },
-    { url = "https://files.pythonhosted.org/packages/56/8e/93568e9e26b3251f5933161a1f81e5496ea474dfe4ec03af5d6084b82b06/starlark_pyo3-2026.1.3-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:2dcc6fc32f5b12392435709c2e8b824361197ec8c8adb3fc00208d7cac2ee3c0", size = 3457077, upload-time = "2026-10-19T22:10:32.788Z" },
-    { url = "https://files.pythonhosted.org/packages/c7/74/e6a447be75ec3b378bf6c7f0393790b3a2b293a78fd412ce8672258b843a/starlark_pyo3-2026.1.3-cp313-cp313-win_amd64.whl", hash = "sha256:65f70dd0eb68b74358037480fedf6166f809d106425d26f04e6b8525a5ac8806", size = 2675712, upload-time = "2026-10-19T22:10:34.803Z" },
-    { url = "https://files.pythonhosted.org/packages/74/4b/d11ef289fd993273e44a20312094ba75a3985bc8d0868d32a7a88dffa25f/starlark_pyo3-2026.1.3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:af8799454b314e347d4460e3bd7fe5f22d800a8f245eeea231820662e9e07bcc", size = 2957002, upload-time = "2026-10-19T22:10:36.566Z" },
-    { url = "https://files.pythonhosted.org/packages/83/02/443483cec82b6385f8b232d388c0e59d90191e117e6560784dac15a687b8/starlark_pyo3-2026.1.3-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7a91a24ad6378bb4523e3dd31031e62a5b703e4646cd3479f47e151a8c8f1139", size = 3457419, upload-time = "2026-10-19T22:10:38.39Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/87/90dea504d3fc1e0305f5a247d74c646bb5e5bea5436ff6df3ae2018553a3/starlark_pyo3-2026.1.3-cp314-cp314-win_amd64.whl", hash = "sha256:985edca79ccc8cd6924018b1e07b466761ec2bc3d3ceac597063b24c26221bb5", size = 2676092, upload-time = "2026-10-19T22:10:40.149Z" },
-    { url = "https://files.pythonhosted.org/packages/35/5e/a5c22b637e91b423100519c3a31c35654e064ae261fde71ef091d64360a5/starlark_pyo3-2026.1.3-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b80a5b37ef5f9e4b577381b0acf368766d72443addf8357d6d261db6243287e0", size = 3459438, upload-time = "2026-10-19T22:10:42.361Z" },
-    { url = "https://files.pythonhosted.org/packages/5b/a2/06ad70d92ad4848cfb92ac10079139f0d19d308a7034ecf1eed1d3757ec1/starlark_pyo3-2026.1.3-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:f9f8317100e204ea53a72fd9f6706541b542fabfd3000bc4fdbb80838f70eeab", size = 2957854, upload-time = "2026-10-19T22:10:44.493Z" },
-    { url = "https://files.pythonhosted.org/packages/9c/ee/846666825ba992cd8edd956cdbc25e3a95cc36e012483a6fbe52ad63ec9a/starlark_pyo3-2026.1.3-cp315-cp315-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a8c702356ecc7d71aab0d74b2d8fd717c999efbc02c36ecd981b8906273dfd43", size = 3457595, upload-time = "2026-10-19T22:10:46.238Z" },
-    { url = "https://files.pythonhosted.org/packages/41/c9/940b3ff0c8ff75f925b323346ad99e7d43e6d560be5a3336bac53183f757/starlark_pyo3-2026.1.3-cp315-cp315t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:d0eb300ae1410ff24a4e8ca30fbb9e43550b6da7003e0292013ee5599537e0e8", size = 3459674, upload-time = "2026-10-19T22:10:48.109Z" },
 ]
 
 [[package]]

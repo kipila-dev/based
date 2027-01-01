@@ -12,7 +12,7 @@ dependencies = [
   "coloraide>=8.17.0",
   "msgspec>=0.23.0",
   "rich>=15.0.0",
-  "starlark-pyo3>=2026.1.0",
+  "kipila-starlark-pyo3>=0.1.0",
   "typer>=0.29.0",
 ]
 dynamic = ["version"]
@@ -35,6 +35,7 @@ color = "based.dsl.color:module"
 default = "based.dsl.default:module"
 dimen = "based.dsl.dimen:module"
 number = "based.dsl.number:module"
+span = "based.dsl.span:module"
 stdlib = "based.dsl.stdlib:module"
 wcag = "based.wcag:module"
 

@@ -19,7 +19,7 @@ def test_dict_source_rejects_colliding_keys() -> None:
 
 
 def test_dict_source_resolves_dotdot_within_root() -> None:
-    source = DictBuildSource({"lib.based": "x = 1"})
+    source = DictBuildSource({"lib.based": b"x = 1"})
     assert source.read_text("sub/../lib.based") == "x = 1"
 
 
@@ -34,3 +34,9 @@ def test_dict_source_rejects_missing_file() -> None:
     source = DictBuildSource({"lib.based": "x = 1"})
     with pytest.raises(BasedSourceLoadError, match="does not exist"):
         source.read_text("missing.based")
+
+
+def test_dict_source_rejects_invalid_utf8() -> None:
+    source = DictBuildSource({"build.based": b"\xc3\x28"})
+    with pytest.raises(BasedSourceLoadError, match="read"):
+        source.read_text("build.based")

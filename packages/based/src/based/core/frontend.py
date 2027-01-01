@@ -32,6 +32,7 @@ _DIALECT.enable_f_strings = True
 _GLOBALS = starlark.Globals.standard().extended_by(
     [
         starlark.LibraryExtension.CallStack,
+        starlark.LibraryExtension.CallStackSpan,
         starlark.LibraryExtension.EnumType,
         starlark.LibraryExtension.Filter,
         starlark.LibraryExtension.Json,

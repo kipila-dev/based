@@ -3,11 +3,13 @@
 
 import dataclasses
 from collections.abc import Callable
+from typing import Any
 
 from based.core.context import context
 from based.core.dsl import Module
 from based.core.errors import BasedValidationError
 from based.ir import BuildGraph, TargetNode
+from based.ir.span import SourceSpan
 
 __all__ = ["module"]
 
@@ -25,15 +27,16 @@ module = (
 
 
 @module.export(name="_internal_create_target")
-def create_target(target_id: str, provenance: str) -> None:
+def create_target(target_id: str, span: dict[str, Any] | None) -> None:
     if context.graph.target_for(target_id) is not None:
         msg = f"Duplicate target: '{target_id}'."
         raise BasedValidationError(msg)
+    parsed = SourceSpan(**span) if span is not None else None
     context.graph = dataclasses.replace(
         context.graph,
         targets=(
             *context.graph.targets,
-            (target_id, TargetNode(id=target_id, provenance=provenance)),
+            (target_id, TargetNode(id=target_id, span=parsed)),
         ),
     )
 
